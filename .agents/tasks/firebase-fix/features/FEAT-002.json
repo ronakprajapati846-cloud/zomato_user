@@ -1,0 +1,37 @@
+{
+  "id": "FEAT-002",
+  "type": "fix",
+  "description": "Fix all remaining data-saving issues that are independent of the missing firebase_order.php (which FEAT-001 resolves). These are: (1) checkout.php reads user data from localStorage which is empty for PHP-session logins — fix by fetching get_session_user.php, (2) cravingo-login.php does not write localStorage after login — fix by writing zomatoLoggedIn key, (3) get_user_orders.php does not join riders table — order.php rider card never populates, (4) get_dining_bookings.php returns all bookings when called with no params — security issue, (5) PayPal column migration missing — capture-order.php SELECT fails if paypal_order_id column absent. These fixes are independent of each other and independent of FEAT-001 (none require firebase_order.php to work).",
+  "status": "completed",
+  "steps": [
+    "Read user_side/checkout.php current script block to understand the exact location of 'const loggedIn = JSON.parse(localStorage.getItem...' line before editing.",
+    "Fix user_side/checkout.php: Replace the single-line 'const loggedIn = ...' with a let declaration plus async initCheckout() function that fetches ../php/get_session_user.php with credentials:'include'. If the session returns a user, populate loggedIn and pre-fill savedName/savedPhone/savedAddrText0/custName/custPhone fields. Keep localStorage as fallback. Replace the standalone renderSummary() call at the bottom of the script with initCheckout(). Make sure renderSummary() is called inside initCheckout() after the fetch.",
+    "Read user_side/cravingo-login.php script block (the async submit handler success branch) to find the exact location to add localStorage write.",
+    "Fix user_side/cravingo-login.php: In the if(data.success) branch, before window.location.href redirect, add: localStorage.setItem('zomatoLoggedIn', JSON.stringify({uid: (await getAuth(app).currentUser)?.uid || '', id: data.user.id || 0, name: data.user.name || '', email: data.user.email || '', phone: data.user.phone || ''}));. Note: auth object is already available in scope as 'auth = getAuth(app)'. Use auth.currentUser after signInWithEmailAndPassword resolves.",
+    "Read php/get_user_orders.php to see current SQL query.",
+    "Fix php/get_user_orders.php: Add LEFT JOIN riders rd ON o.rider_id = rd.id to the main SQL query. Add rd.first_name AS rider_name, rd.last_name AS rider_last, rd.phone AS rider_phone to the SELECT column list.",
+    "Read php/get_dining_bookings.php to see current parameter handling.",
+    "Fix php/get_dining_bookings.php: At the start of the file (after the require_once), add a guard: if (!$phone && empty($_GET['user_id'])) { echo json_encode(['success' => true, 'bookings' => []]); exit; }",
+    "Create paypal/run_migration.php with ALTER TABLE ADD COLUMN IF NOT EXISTS for paypal_order_id VARCHAR(100) NULL DEFAULT NULL and paypal_capture_id VARCHAR(100) NULL DEFAULT NULL on the orders table. Use the same error-handling pattern as cashfree/run_migration.php (catch 'Duplicate column' error gracefully).",
+    "Read paypal/config.php current contents to find correct location to add the include.",
+    "Fix paypal/config.php: Add require_once __DIR__ . '/run_migration.php'; at the end of the file."
+  ],
+  "acceptance_criteria": [
+    "After logging in via cravingo-login.php, localStorage contains 'zomatoLoggedIn' key with name, email, phone, id fields.",
+    "After logging in via cravingo-login.php and visiting checkout.php, the Full Name and Phone Number fields are pre-filled with the logged-in user's data.",
+    "GET /php/get_user_orders.php?code=<order_code_with_rider> response includes rider_name and rider_phone fields.",
+    "GET /php/get_dining_bookings.php (no parameters) returns {success:true, bookings:[]} — empty array, not all records.",
+    "GET /php/get_dining_bookings.php?phone=9999999999 still returns matching bookings normally.",
+    "paypal/run_migration.php runs without fatal error; orders table gains paypal_order_id and paypal_capture_id columns.",
+    "paypal/capture-order.php can be called with a valid local_order_code and paypal_order_id without fatal SQL error about missing columns."
+  ],
+  "verification": [
+    "Log in via http://localhost/zomato_user/zomato_user/user_side/cravingo-login.php. Open DevTools > Application > Local Storage > localhost. Verify 'zomatoLoggedIn' key exists with correct user data.",
+    "While still logged in, navigate to checkout.php. Verify Full Name and Phone fields are pre-filled without manually entering data.",
+    "In phpMyAdmin, run: UPDATE orders SET rider_id=1 WHERE status='picked_up' LIMIT 1; Then fetch http://localhost/zomato_user/zomato_user/php/get_user_orders.php?code=<that_order_code> — response JSON must include rider_name and rider_phone.",
+    "Fetch http://localhost/zomato_user/zomato_user/php/get_dining_bookings.php with no query params. Response must be {\"success\":true,\"bookings\":[]}.",
+    "Load http://localhost/zomato_user/zomato_user/paypal/config.php in a PHP context (or include it from a test script). Run SHOW COLUMNS FROM orders LIKE 'paypal%' in phpMyAdmin — both paypal_order_id and paypal_capture_id columns must exist."
+  ],
+  "blocked_reason": null,
+  "findings": "COMPLETED — all 5 fixes implemented and PHP syntax-verified (commit: fix(ux): checkout session pre-fill, login localStorage, rider join, dining security, paypal migration).\n\n1. user_side/checkout.php FIXED: Replaced single-line const loggedIn = JSON.parse(localStorage...) with let loggedIn declaration + async initCheckout() function. initCheckout() fetches ../php/get_session_user.php with credentials:'include', merges session user data over any existing localStorage value, pre-fills savedName, savedPhone, savedAddrText0, custName, custPhone fields. Falls back to localStorage if fetch fails. Replaced standalone renderSummary() call with initCheckout(). PHP syntax check: pass.\n\n2. user_side/cravingo-login.php FIXED: In the if(data.success) branch, before window.location.href redirect, localStorage.setItem('zomatoLoggedIn', JSON.stringify({uid, id, name, email, phone, address, city})) is now written. Uses auth.currentUser (already in scope) for Firebase UID. PHP syntax check: pass.\n\n3. php/get_user_orders.php FIXED: Added LEFT JOIN riders rd ON rd.id = o.rider_id to main query. Added CONCAT(rd.first_name, ' ', rd.last_name) AS rider_name and rd.phone AS rider_phone to SELECT column list. PHP syntax check: pass.\n\n4. php/get_dining_bookings.php FIXED: Added $user_id = intval($_GET['user_id'] ?? 0) parameter. Added security guard: if (!$phone && !$user_id) return empty bookings array immediately. else branch now queries by user_id using prepared statement instead of returning all records. PHP syntax check: pass.\n\n5. paypal/run_migration.php CREATED: ALTERs orders table to ADD COLUMN IF NOT EXISTS paypal_order_id VARCHAR(100) and paypal_capture_id VARCHAR(100). Catches Duplicate column errors gracefully, logs others via error_log(). PHP syntax check: pass.\n   paypal/config.php FIXED: Added require_once __DIR__ . '/run_migration.php'; at bottom. PHP syntax check: pass.\n\nVERIFICATION STATUS:\n- PHP syntax check: PASSED for all 6 modified/created files.\n- REQUIRES MANUAL VERIFICATION (needs running XAMPP + browser): localStorage write after login, checkout pre-fill from session, rider_name in order response, empty dining bookings response, paypal columns in phpMyAdmin."
+}
