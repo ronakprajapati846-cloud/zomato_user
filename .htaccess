@@ -1,0 +1,6 @@
+# Cravingo — Apache access rules
+# Deny direct HTTP access to the Firebase service account credentials file.
+<Files "firebase-service-account.json">
+    Order allow,deny
+    Deny from all
+</Files>
