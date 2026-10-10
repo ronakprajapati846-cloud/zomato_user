@@ -1,0 +1,7 @@
+{
+  "task_id": "task-restaurant-upgrade",
+  "task_description": "Replace existing Cravingo Restaurant Panel (6 PHP pages + 1 PHP API) with a premium dark-theme dashboard. Preserve all Firebase paths, MySQL schema, and existing order/menu data. No changes outside restaurant-order/ directory.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}
