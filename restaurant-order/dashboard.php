@@ -1653,18 +1653,31 @@ async function fetchMysqlStats(firebaseCounts) {
 
         const s = json.stats;
 
-        /* Compare today's active-order counts */
+        /* Compare today's active-order counts (active = not yet delivered/cancelled) */
         const mysqlActive  = (s.pending || 0) + (s.accepted || 0) + (s.preparing || 0) + (s.ready || 0);
         const fbActive     = firebaseCounts.pending + firebaseCounts.accepted
                            + firebaseCounts.preparing + firebaseCounts.ready;
 
+        /* Also compare delivered counts — uses renamed key delivered_today */
+        const mysqlDelivered = s.delivered_today || 0;
+        const fbDelivered    = allOrders.filter(o => o.hotelStatus === "delivered").length;
+
         const el = document.getElementById("mysql-sync-banner");
         if (!el) return;
 
-        if (mysqlActive !== fbActive) {
+        const activeMismatch    = mysqlActive   !== fbActive;
+        const deliveredMismatch = mysqlDelivered !== fbDelivered;
+
+        if (activeMismatch || deliveredMismatch) {
+            const parts = [];
+            if (activeMismatch) {
+                parts.push("active orders: Firebase " + fbActive + " vs MySQL " + mysqlActive);
+            }
+            if (deliveredMismatch) {
+                parts.push("delivered today: Firebase " + fbDelivered + " vs MySQL " + mysqlDelivered);
+            }
             el.style.display = "flex";
-            el.textContent   = "⚠️ Sync notice: Firebase shows " + fbActive
-                             + " active orders; MySQL reports " + mysqlActive
+            el.textContent   = "⚠️ Sync notice: " + parts.join(" · ")
                              + ". Counts will converge once pending updates propagate.";
         } else {
             el.style.display = "none";
@@ -1774,48 +1787,98 @@ function escapeHtml(value) {
 
 
 // ============================================================
-// MENU QUICK-TOGGLE (static list for quick avail toggle)
+// MENU QUICK-TOGGLE — reads from Firebase RTDB restaurants/{KEY}/menu
 // ============================================================
 
-let menuItems = [
-    { name: "Pani Puri",      price: 120, available: true  },
-    { name: "Momos",          price: 150, available: true  },
-    { name: "Masala Dosa",    price: 130, available: true  },
-    { name: "Chole Bhature",  price: 180, available: true  },
-    { name: "Biryani",        price: 350, available: true  },
-    { name: "Paneer Tikka",   price: 280, available: false }
-];
+const RESTAURANT_NAME_DASH =
+    localStorage.getItem("restaurant_name") ||
+    localStorage.getItem("restaurantName")  ||
+    "Pizza Palace";
 
-function renderMenuItems() {
+const RESTAURANT_KEY_DASH = RESTAURANT_NAME_DASH
+    .trim()
+    .replace(/[.#$[\]\\/]/g, "")
+    .replace(/\s+/g, "_")
+    .replace(/_+/g, "_") || "Pizza_Palace";
+
+const dashMenuRef = ref(db, "restaurants/" + RESTAURANT_KEY_DASH + "/menu");
+
+// Local mirror of the menu keyed by dish id
+let menuItemsMap = {};
+
+function renderMenuItems(itemsMap) {
     const container = document.getElementById("menuQuickList");
     if (!container) return;
-    container.innerHTML = menuItems.map((item, index) => `
+
+    const items = Object.values(itemsMap || menuItemsMap);
+
+    if (!items.length) {
+        container.innerHTML = `<div style="color:rgba(255,255,255,.4);font-size:13px;padding:12px 0;">
+            No menu items found. Add items in the Menu section.
+        </div>`;
+        return;
+    }
+
+    container.innerHTML = items.map(item => `
         <div class="menu-item-row">
             <div>
-                <strong>${escapeHtml(item.name)}</strong>
-                <span style="color:rgba(255,255,255,.4);font-size:13px;margin-left:8px;">₹${item.price}</span>
+                <strong>${escapeHtml(item.name || "Item")}</strong>
+                <span style="color:rgba(255,255,255,.4);font-size:13px;margin-left:8px;">₹${Number(item.price || 0)}</span>
             </div>
             <button
-                class="toggle-avail ${item.available ? "on" : ""}"
-                onclick="toggleItemStock(${index})"
-                title="${item.available ? "Mark unavailable" : "Mark available"}"
+                class="toggle-avail ${item.available !== false ? "on" : ""}"
+                onclick="toggleItemStock('${escapeHtml(String(item.id || item.name || ""))}')"
+                title="${item.available !== false ? "Mark unavailable" : "Mark available"}"
             ></button>
         </div>`).join("");
 }
 
-function toggleItemStock(index) {
-    menuItems[index].available = !menuItems[index].available;
+async function toggleItemStock(dishId) {
+    if (!dishId || !menuItemsMap[dishId]) return;
+
+    const newAvail = menuItemsMap[dishId].available === false;   // toggle
+    menuItemsMap[dishId] = { ...menuItemsMap[dishId], available: newAvail };
+
+    // Optimistic UI
     renderMenuItems();
+
+    // Write only the single dish key — no last-write-wins risk
+    try {
+        await update(ref(db, "restaurants/" + RESTAURANT_KEY_DASH + "/menu/" + dishId), {
+            available: newAvail
+        });
+    } catch (err) {
+        console.error("Quick-toggle save error:", err);
+        // revert on error
+        menuItemsMap[dishId].available = !newAvail;
+        renderMenuItems();
+    }
 }
 
 window.toggleItemStock = toggleItemStock;
+
+// Real-time listener — keeps quick-toggle in sync with Firebase
+onValue(dashMenuRef, snapshot => {
+    const data = snapshot.val();
+    if (data && typeof data === "object") {
+        menuItemsMap = {};
+        Object.entries(data).forEach(([key, val]) => {
+            if (val && typeof val === "object") {
+                // Ensure the id field matches the Firebase key
+                menuItemsMap[key] = { id: key, ...val };
+            }
+        });
+        renderMenuItems();
+    } else {
+        menuItemsMap = {};
+        renderMenuItems({});
+    }
+});
 
 
 // ============================================================
 // INITIALIZE
 // ============================================================
-
-renderMenuItems();
 
 if ("Notification" in window && Notification.permission === "default") {
     Notification.requestPermission();

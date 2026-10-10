@@ -710,7 +710,7 @@ button, input, select, textarea { font: inherit; }
 import { initializeApp } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 
-import { getDatabase, ref, get, update } from
+import { getDatabase, ref, get, update, orderByChild, equalTo, query as fbQuery } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 // ============================================================
@@ -794,11 +794,38 @@ function syncHero(name, isOpen, emoji) {
 
 // ============================================================
 // FILL FORM FROM FIREBASE
+// Tries the derived key first.  If no record is found there,
+// scans all restaurants/ children for a name match (handles
+// restaurants whose names contain punctuation or mixed spacing
+// that caused a key-derivation mismatch).
 // ============================================================
 async function loadProfile() {
     try {
-        const snap = await get(ref(db, "restaurants/" + RESTAURANT_KEY));
-        const data = snap.val();
+        let snap = await get(ref(db, "restaurants/" + RESTAURANT_KEY));
+        let data = snap.val();
+
+        // --- Fallback: scan for name match if derived key found nothing ---
+        if (!data) {
+            const allSnap = await get(ref(db, "restaurants"));
+            const allData = allSnap.val();
+            if (allData && typeof allData === "object") {
+                const lowerStored = storedName.toLowerCase().trim();
+                for (const [candidateKey, candidateVal] of Object.entries(allData)) {
+                    if (!candidateVal || typeof candidateVal !== "object") continue;
+                    const candidateName = (
+                        candidateVal.restaurantName ||
+                        candidateVal.name           ||
+                        ""
+                    ).toLowerCase().trim();
+                    if (candidateName === lowerStored) {
+                        RESTAURANT_KEY = candidateKey;
+                        data           = candidateVal;
+                        console.log("Profile: resolved key via name scan →", RESTAURANT_KEY);
+                        break;
+                    }
+                }
+            }
+        }
 
         if (data) {
             document.getElementById("fName").value      = data.restaurantName  || data.name    || "";

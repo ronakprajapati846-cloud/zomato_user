@@ -33,7 +33,7 @@ $stats = [
     'accepted'       => (int)   ($stats_row['accepted']        ?? 0),
     'preparing'      => (int)   ($stats_row['preparing']       ?? 0),
     'ready'          => (int)   ($stats_row['ready']           ?? 0),
-    'completed_today'=> (int)   ($stats_row['completed_today'] ?? 0),
+    'delivered_today'=> (int)   ($stats_row['completed_today'] ?? 0),
     'cancelled_today'=> (int)   ($stats_row['cancelled_today'] ?? 0),
     'revenue_today'  => (float) ($stats_row['revenue_today']   ?? 0),
 ];

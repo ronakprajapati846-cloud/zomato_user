@@ -789,7 +789,7 @@ nav{
 import { initializeApp } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 
-import { getDatabase, ref, onValue, set, remove } from
+import { getDatabase, ref, onValue, set, update, remove } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 import { getFirestore, doc, setDoc, deleteDoc } from
@@ -1008,11 +1008,14 @@ window.filterDishCards = function() {
 
 
 // ============================================================
-// WRITE MENU TO FIREBASE
+// WRITE MENU TO FIREBASE — uses update() per dish key to
+// avoid last-write-wins data loss on concurrent saves.
 // ============================================================
 
 async function writeMenuToFirebase() {
-    const menuObject = {};
+    // Build a flat update map: { "dishId": { ...dishData }, ... }
+    // update() on the menuRef node merges each key independently.
+    const updateMap = {};
 
     dishes.forEach(d => {
         const itemObj = {
@@ -1027,7 +1030,7 @@ async function writeMenuToFirebase() {
             restaurant: RESTAURANT_NAME,
             updated_at: new Date().toISOString()
         };
-        menuObject[String(d.id)] = itemObj;
+        updateMap[String(d.id)] = itemObj;
 
         // Also save into Cloud Firestore
         try {
@@ -1038,7 +1041,8 @@ async function writeMenuToFirebase() {
         } catch (_) {}
     });
 
-    await set(menuRef, menuObject);
+    // update() merges keys — concurrent saves will not overwrite each other's distinct dish keys
+    await update(menuRef, updateMap);
 }
 
 
@@ -1267,22 +1271,8 @@ window.removeDish = async function(id) {
     saveLocalCache();
 
     try {
-        await set(menuRef,
-            Object.fromEntries(
-                dishes.map(d => [String(d.id), {
-                    id:         String(d.id),
-                    name:       d.name,
-                    price:      Number(d.price || 0),
-                    category:   d.category || "Food",
-                    img:        d.img   || "paneer-11.jpg",
-                    image:      d.image || "paneer-11.jpg",
-                    available:  d.available !== false,
-                    veg:        d.veg !== false,
-                    restaurant: RESTAURANT_NAME,
-                    updated_at: new Date().toISOString()
-                }])
-            )
-        );
+        // Remove only the deleted dish key — avoids overwriting concurrent changes to other keys
+        await remove(ref(db, `restaurants/${RESTAURANT_KEY}/menu/${id}`));
         try {
             await deleteDoc(doc(firestoreDb, `restaurants/${RESTAURANT_KEY}/menu`, String(id)));
         } catch (_) {}
