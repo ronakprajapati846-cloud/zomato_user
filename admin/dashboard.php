@@ -123,6 +123,39 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
     </div>
   </div>
 
+  <!-- Stats Row 3: Rider Fleet -->
+  <div class="section-label">🏍️ Rider Fleet Status</div>
+  <div class="stats-grid" id="riderStatsGrid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:8px;">
+    <div class="stat-card">
+      <div class="stat-icon purple">🏍️</div>
+      <div><div class="stat-num" id="riderTotal">—</div><div class="stat-label">Total Riders</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">🟢</div>
+      <div><div class="stat-num" id="riderOnline">—</div><div class="stat-label">Online</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon grey">⚫</div>
+      <div><div class="stat-num" id="riderOffline">—</div><div class="stat-label">Offline</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">🔄</div>
+      <div><div class="stat-num" id="riderBusy">—</div><div class="stat-label">Busy</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">📦</div>
+      <div><div class="stat-num" id="activeDeliveries">—</div><div class="stat-label">Active Deliveries</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div><div class="stat-num" id="completedDeliveries">—</div><div class="stat-label">Completed Deliveries</div></div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#64748B;margin-bottom:24px;text-align:right;">
+    Last updated: <span id="riderStatsTime">—</span> &nbsp;
+    <a href="#" onclick="loadRiderStats();return false;" style="color:#FF4057;text-decoration:none;font-weight:600;">↺ Refresh</a>
+  </div>
+
   <!-- Recent Orders -->
   <div class="section-card">
     <div class="section-title">📋 Recent Orders</div>
@@ -184,6 +217,14 @@ async function loadStats() {
       document.getElementById('statCancelled').textContent = (s.cancelled  ?? 0).toLocaleString();
       document.getElementById('statPreparing').textContent = (s.preparing  ?? 0).toLocaleString();
 
+      // Rider fleet stats (also populated by get_stats.php on first load)
+      if (d.total_riders !== undefined)          document.getElementById('riderTotal').textContent          = d.total_riders;
+      if (d.online_riders !== undefined)         document.getElementById('riderOnline').textContent         = d.online_riders;
+      if (d.offline_riders !== undefined)        document.getElementById('riderOffline').textContent        = d.offline_riders;
+      if (d.busy_riders !== undefined)           document.getElementById('riderBusy').textContent           = d.busy_riders;
+      if (d.active_deliveries !== undefined)     document.getElementById('activeDeliveries').textContent    = d.active_deliveries;
+      if (d.completed_deliveries !== undefined)  document.getElementById('completedDeliveries').textContent = d.completed_deliveries;
+
       if (d.recent_orders && d.recent_orders.length) {
         const tbody = document.getElementById('recentOrdersTable');
         tbody.innerHTML = d.recent_orders.map((o, i) => `
@@ -207,6 +248,25 @@ async function loadStats() {
       '<tr><td colspan="7"><div class="empty-state"><div class="es-icon">⚠️</div><p>Could not load orders.</p></div></td></tr>';
   }
 }
+
+async function loadRiderStats() {
+  try {
+    const res  = await fetch('php/get_rider_stats.php');
+    const data = await res.json();
+    if (data.success && data.data) {
+      const d = data.data;
+      document.getElementById('riderTotal').textContent          = d.total_riders;
+      document.getElementById('riderOnline').textContent         = d.online_riders;
+      document.getElementById('riderOffline').textContent        = d.offline_riders;
+      document.getElementById('riderBusy').textContent           = d.busy_riders;
+      document.getElementById('activeDeliveries').textContent    = d.active_deliveries;
+      document.getElementById('completedDeliveries').textContent = d.completed_deliveries;
+      document.getElementById('riderStatsTime').textContent      = d.last_updated;
+    }
+  } catch(e) {}
+}
+loadRiderStats();
+setInterval(loadRiderStats, 30000);
 loadStats();
 </script>
 </body>
