@@ -548,11 +548,11 @@ a { text-decoration: none; color: inherit; }
 
         <div class="form-group">
             <label>Restaurant Email / ID</label>
-            <input type="email" id="login-email" placeholder="restaurant@cravingo.com" value="partner@cravingo.com" autocomplete="username">
+            <input type="email" id="login-email" placeholder="restaurant@cravingo.com" autocomplete="username">
         </div>
         <div class="form-group">
             <label>Password</label>
-            <input type="password" id="login-password" placeholder="Enter your password" value="password123" autocomplete="current-password">
+            <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
         </div>
 
         <div class="login-extras">
@@ -563,7 +563,7 @@ a { text-decoration: none; color: inherit; }
             <a href="#" class="forgot-link">Forgot password?</a>
         </div>
 
-        <button class="btn-login" onclick="handleLogin()">Login to Dashboard 🚀</button>
+        <button class="btn-login" onclick="window.handleLogin()">Login to Dashboard 🚀</button>
 
         <p class="card-login-footer">
             Want to list your restaurant? <a href="#">Register Now</a>
@@ -624,34 +624,88 @@ a { text-decoration: none; color: inherit; }
     © 2026 Cravingo Restaurant Partner Network · Empowering food businesses across India
 </footer>
 
-<script>
-function handleLogin() {
-    var email = document.getElementById('login-email').value.trim();
+<script type="module">
+import { initializeApp }            from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey:            "AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
+    authDomain:        "food-delivery-tracking-bbcd3.firebaseapp.com",
+    databaseURL:       "https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:         "food-delivery-tracking-bbcd3",
+    storageBucket:     "food-delivery-tracking-bbcd3.firebasestorage.app",
+    messagingSenderId: "650295728412",
+    appId:             "1:650295728412:web:62f087fb44e202f0c502d9"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+/* ── show/hide an inline error message ── */
+function showLoginError(msg) {
+    var err = document.getElementById('login-error');
+    if (!err) {
+        err = document.createElement('p');
+        err.id = 'login-error';
+        err.style.cssText = 'color:#ff6b6b;font-size:13px;font-weight:600;margin-top:12px;text-align:center;';
+        document.querySelector('.btn-login').insertAdjacentElement('afterend', err);
+    }
+    err.textContent = msg;
+}
+
+function clearLoginError() {
+    var err = document.getElementById('login-error');
+    if (err) err.textContent = '';
+}
+
+window.handleLogin = async function() {
+    var email    = document.getElementById('login-email').value.trim();
     var password = document.getElementById('login-password').value;
-    var btn = document.querySelector('.btn-login');
+    var btn      = document.querySelector('.btn-login');
+
+    clearLoginError();
 
     if (!email || !password) {
-        alert('Please enter your email and password.');
+        showLoginError('Please enter your email and password.');
         return;
     }
 
-    // Show loading state
     btn.textContent = 'Signing in…';
     btn.style.opacity = '0.75';
     btn.disabled = true;
 
-    // Navigate to dashboard (existing behavior)
-    setTimeout(function() {
+    try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        /* Store display name / email for dashboard greeting */
+        const user = cred.user;
+        sessionStorage.setItem('restaurant_uid',   user.uid);
+        sessionStorage.setItem('restaurant_email', user.email || email);
         window.location.href = 'dashboard.php';
-    }, 400);
-}
+    } catch (err) {
+        btn.textContent = 'Login to Dashboard 🚀';
+        btn.style.opacity = '1';
+        btn.disabled = false;
+
+        /* Map Firebase error codes to human-readable messages */
+        var msg = 'Login failed. Please check your credentials.';
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' ||
+            err.code === 'auth/invalid-credential') {
+            msg = 'Invalid email or password.';
+        } else if (err.code === 'auth/invalid-email') {
+            msg = 'Please enter a valid email address.';
+        } else if (err.code === 'auth/too-many-requests') {
+            msg = 'Too many failed attempts. Please try again later.';
+        }
+        showLoginError(msg);
+    }
+};
 
 // Allow Enter key to submit
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
         var active = document.activeElement;
         if (active && (active.id === 'login-email' || active.id === 'login-password')) {
-            handleLogin();
+            window.handleLogin();
         }
     }
 });

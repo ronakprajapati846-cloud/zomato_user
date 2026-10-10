@@ -725,7 +725,7 @@ button,input,select{font:inherit}
             <span class="nav-icon">📊</span>
             Dashboard
         </a>
-        <a href="dashboard.php">
+        <a href="orders.php">
             <span class="nav-icon">📋</span>
             Orders
         </a>
@@ -755,6 +755,23 @@ button,input,select{font:inherit}
 
         <div class="page-title">Kitchen Order Display (KDS)</div>
         <div class="page-sub">🔥 Firebase Real-Time Order Stream</div>
+
+        <!-- ================================================
+             MYSQL SYNC RECONCILIATION BANNER (hidden by default)
+        ================================================ -->
+        <div id="mysql-sync-banner" style="
+            display:none;
+            align-items:center;
+            gap:10px;
+            background:rgba(245,158,11,.1);
+            border:1px solid rgba(245,158,11,.3);
+            border-radius:10px;
+            padding:11px 16px;
+            margin-bottom:18px;
+            font-size:12.5px;
+            color:#fbbf24;
+            font-weight:600;
+        "></div>
 
         <!-- ================================================
              7 STAT CARDS
@@ -871,6 +888,9 @@ import { getDatabase, ref, onValue, update } from
 import { getFirestore, doc, updateDoc, setDoc } from
     "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+import { getAuth, onAuthStateChanged } from
+    "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
 
 // ============================================================
 // FIREBASE CONFIG
@@ -895,6 +915,19 @@ const firebaseConfig = {
 const app         = initializeApp(firebaseConfig);
 const db          = getDatabase(app);
 const firestoreDb = getFirestore(app);
+const auth        = getAuth(app);
+
+
+// ============================================================
+// AUTH GUARD — redirect to login if not signed in
+// ============================================================
+
+onAuthStateChanged(auth, (user) => {
+    if (!user) {
+        /* Not authenticated — send to login */
+        window.location.replace("index.php");
+    }
+});
 
 
 // ============================================================
@@ -1594,7 +1627,55 @@ function updateStats() {
 
     document.getElementById("newOrderCount").textContent =
         active + " active order" + (active !== 1 ? "s" : "");
+
+    /* Cross-check with MySQL stats (non-blocking) */
+    fetchMysqlStats({ total, pending, accepted, preparing, ready, cancelled });
 }
+
+
+// ============================================================
+// MYSQL STATS RECONCILIATION — calls get_orders.php
+// Compares active-order counts between Firebase RTDB and MySQL.
+// Shows a subtle warning banner only when counts diverge.
+// ============================================================
+
+let _mysqlFetchPending = false;
+
+async function fetchMysqlStats(firebaseCounts) {
+    /* Throttle: only one in-flight request at a time */
+    if (_mysqlFetchPending) return;
+    _mysqlFetchPending = true;
+
+    try {
+        const res  = await fetch("php/get_orders.php");
+        const json = await res.json();
+        if (!json || !json.success || !json.stats) return;
+
+        const s = json.stats;
+
+        /* Compare today's active-order counts */
+        const mysqlActive  = (s.pending || 0) + (s.accepted || 0) + (s.preparing || 0) + (s.ready || 0);
+        const fbActive     = firebaseCounts.pending + firebaseCounts.accepted
+                           + firebaseCounts.preparing + firebaseCounts.ready;
+
+        const el = document.getElementById("mysql-sync-banner");
+        if (!el) return;
+
+        if (mysqlActive !== fbActive) {
+            el.style.display = "flex";
+            el.textContent   = "⚠️ Sync notice: Firebase shows " + fbActive
+                             + " active orders; MySQL reports " + mysqlActive
+                             + ". Counts will converge once pending updates propagate.";
+        } else {
+            el.style.display = "none";
+        }
+    } catch (_) {
+        /* Silently ignore — MySQL may not be reachable in all environments */
+    } finally {
+        _mysqlFetchPending = false;
+    }
+}
+
 
 
 // ============================================================

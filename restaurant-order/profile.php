@@ -537,7 +537,7 @@ button, input, select, textarea { font: inherit; }
             <span class="nav-icon">📊</span>
             Dashboard
         </a>
-        <a href="dashboard.php">
+        <a href="orders.php">
             <span class="nav-icon">📋</span>
             Orders
         </a>
