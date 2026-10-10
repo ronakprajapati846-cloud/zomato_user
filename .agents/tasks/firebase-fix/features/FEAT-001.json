@@ -1,0 +1,44 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Create php_firebase/firebase_order.php — the single missing library that is the root cause of ALL Firebase/Firestore failures across the entire project. Every PHP file that touches Firebase checks file_exists() on this path and silently does nothing when it is absent. Also fix save_contact.php which does a hard require_once without a guard (fatal PHP error on contact form). Implement all 10 functions called by the project's PHP files. Additionally fix: (1) cravingo-signup.php markdown fence bug, (2) process_order.php wrong orderStatus='ready' on new orders, (3) .htaccess to block direct HTTP access to firebase-service-account.json.",
+  "status": "completed",
+  "steps": [
+    "Read firebase-service-account.json (field names only — do NOT log private_key value). Note: project_id='food-delivery-tracking-bbcd3', client_email='firebase-adminsdk-fbsvc@food-delivery-tracking-bbcd3.iam.gserviceaccount.com'. RTDB URL from cravingo-login.php: 'https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app'.",
+    "Create directory c:\\xampp\\htdocs\\zomato_user\\zomato_user\\php_firebase\\ and create firebase_order.php inside it. Implement using PHP's built-in openssl_sign() for JWT (no Composer). Use CURLOPT_SSL_VERIFYPEER => false for all cURL calls (matches project's cashfree/paypal pattern for local XAMPP). Cache the OAuth2 access token to sys_get_temp_dir().'/cravingo_fb_token.json' with expiry check.",
+    "Implement _fb_getAccessToken(): string — builds RS256 JWT claim set {iss, scope, aud, iat, exp}, signs with private_key from service account JSON using openssl_sign(RS_SHA256), base64url-encodes, POSTs to https://oauth2.googleapis.com/token. Scopes: 'https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/datastore'. Returns bearer token string.",
+    "Implement _fb_getProjectId(): string — reads project_id from service account JSON.",
+    "Implement _fb_phpToFirestore(mixed $value): array — converts PHP scalars/arrays to Firestore REST field format: string->stringValue, int->integerValue, float->doubleValue, bool->booleanValue, null->nullValue, array->arrayValue or mapValue.",
+    "Implement _fb_firestoreToPhp(array $fields): array — inverse conversion from Firestore REST field format to PHP associative array.",
+    "Implement firestoreSetDoc(string $collection, string $docId, array $data): array — HTTP PATCH to https://firestore.googleapis.com/v1/projects/{proj}/databases/(default)/documents/{collection}/{docId} with all fields. Returns ['success'=>bool, 'error'=>string|null].",
+    "Implement firestoreGetDoc(string $collection, string $docId): ?array — HTTP GET same URL. Returns PHP array or null.",
+    "Implement saveOrderToFirebase(array $orderData): array — (a) Calls firestoreSetDoc('orders', $orderData['order_code'], $orderData) to save to Firestore. (b) Also PUTs same data to Firebase RTDB at {RTDB_URL}/foodDelivery/orders/{order_code}.json?auth={token}. Returns ['success'=>bool, 'orderId'=>order_code_string, 'firestore_saved'=>bool].",
+    "Implement updateOrderStatusInFirebase(string $orderCode, string $status, array $extra = []): array — builds update fields: ['orderStatus'=>$status, 'status'=>$status] merged with $extra. Calls Firestore PATCH with updateMask (only the fields being updated, not a full overwrite). Also PATCHes RTDB node. Returns ['success'=>bool].",
+    "Implement saveBookingToFirestore(string $collection, string $docId, array $data): array — calls firestoreSetDoc. Returns ['success'=>bool].",
+    "Implement saveUserToFirestore(string $docId, array $data): array — calls firestoreSetDoc('users', $docId, $data). Returns ['success'=>bool].",
+    "Implement saveEarningsToFirestore(string $collection, string $docId, array $data): array — calls firestoreSetDoc. Returns ['success'=>bool].",
+    "Fix user_side/cravingo-signup.php: remove the ```html fence on line 1 and the closing ``` at the last line. File should start with <!DOCTYPE html> and end with </html>.",
+    "Fix user_side/process_order.php line ~175: change 'orderStatus' => 'ready' to 'orderStatus' => 'pending'.",
+    "Create .htaccess in project root (c:\\xampp\\htdocs\\zomato_user\\zomato_user\\.htaccess) to deny direct HTTP access to firebase-service-account.json using <Files> directive with Deny from all.",
+    "Fix user_side/save_contact.php: the file does a hard require_once without file_exists guard. After FEAT-001, the file will exist, so this is resolved automatically — no code change needed. Just verify the contact form works end-to-end after firebase_order.php is created."
+  ],
+  "acceptance_criteria": [
+    "File php_firebase/firebase_order.php exists and defines all 10 functions: _fb_getAccessToken, _fb_getProjectId, _fb_phpToFirestore, _fb_firestoreToPhp, firestoreSetDoc, firestoreGetDoc, saveOrderToFirebase, updateOrderStatusInFirebase, saveBookingToFirestore, saveUserToFirestore, saveEarningsToFirestore, firestoreSetDoc.",
+    "Placing an order via user_side/process_order.php returns firebase_status:'pushed_to_rider' in the JSON response (not 'failed_to_push').",
+    "After placing an order, the document appears in Firebase console under Firestore > orders > {order_code} with orderStatus='pending'.",
+    "After placing an order, the RTDB node foodDelivery/orders/{order_code} exists in Firebase console.",
+    "Submitting the contact form via contact.php calls save_contact.php without fatal PHP error; document appears in Firestore > contact_messages.",
+    "user_side/cravingo-signup.php page source starts with <!DOCTYPE html> — no markdown fence visible.",
+    "New orders have orderStatus='pending' in Firestore (not 'ready').",
+    "Requesting http://localhost/zomato_user/zomato_user/firebase-service-account.json returns 403 Forbidden (not the JSON content)."
+  ],
+  "verification": [
+    "Open http://localhost/zomato_user/zomato_user/user_side/cravingo-order.php (or cravingo-index.php), add items to cart, go through checkout to confirm_order.php, place a COD order. Check the JSON response: 'firebase_status' must be 'pushed_to_rider'. Check Firebase console > Firestore > orders collection for the new document. Check Firebase console > Realtime Database > foodDelivery > orders.",
+    "Open http://localhost/zomato_user/zomato_user/user_side/contact.php, fill the form, submit. No PHP error page. Check Firebase console > Firestore > contact_messages for the document.",
+    "View source of http://localhost/zomato_user/zomato_user/user_side/cravingo-signup.php — first line must be <!DOCTYPE html>.",
+    "In Firebase console, find the order placed above; its orderStatus field must be 'pending'.",
+    "Try to load http://localhost/zomato_user/zomato_user/firebase-service-account.json in browser — should get 403."
+  ],
+  "blocked_reason": null,
+  "findings": "COMPLETED — commit fe5708f. All 4 deliverables implemented and PHP syntax-verified.\n\n1. php_firebase/firebase_order.php CREATED (26 KB). Defines all 11 public + 3 private functions: _fb_loadServiceAccount, _fb_base64url, _fb_getProjectId, _fb_getAccessToken (RS256 JWT via openssl_sign, token cached in sys_get_temp_dir/cravingo_fb_token.json), _fb_phpToFirestore, _fb_firestoreToPhp, _fb_firestoreValueToPhp, firestoreSetDoc, firestoreGetDoc, saveOrderToFirebase (writes to both Firestore orders collection AND RTDB foodDelivery/orders/{code}), updateOrderStatusInFirebase (PATCH with updateMask, syncs both 'orderStatus' and 'status' fields, also patches RTDB), saveBookingToFirestore, saveUserToFirestore, saveEarningsToFirestore. All cURL calls use CURLOPT_SSL_VERIFYPEER=>false (local XAMPP dev pattern).\n\n2. user_side/cravingo-signup.php FIXED: removed ```html fence on line 1 and ``` on last line. File now starts with <!DOCTYPE html>. PHP syntax check: pass.\n\n3. user_side/process_order.php FIXED: 'orderStatus'=>'ready' changed to 'orderStatus'=>'pending' (line 195). PHP syntax check: pass.\n\n4. .htaccess CREATED in project root. Denies direct HTTP access to firebase-service-account.json using <Files> directive.\n\nVERIFICATION STATUS:\n- PHP syntax check: PASSED for all 3 PHP files.\n- firebase_order.php function presence: VERIFIED via findstr (all 14 function definitions found).\n- cravingo-signup.php first line <!DOCTYPE html>: VERIFIED (no markdown fences remain).\n- orderStatus='pending': VERIFIED at line 195 of process_order.php.\n- .htaccess denies firebase-service-account.json: VERIFIED by reading file content.\n- REQUIRES MANUAL VERIFICATION (needs running XAMPP + Firebase access): actual Firestore write success, RTDB node creation, 403 response from Apache for firebase-service-account.json, contact form end-to-end, and order placement round-trip."
+}
