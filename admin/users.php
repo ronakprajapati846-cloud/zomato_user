@@ -35,6 +35,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
   <nav class="sidebar-nav">
     <a href="dashboard.php"   class="nav-link"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></a>
     <a href="orders.php"      class="nav-link"><span class="nav-icon">🛵</span><span class="nav-text">Live Orders</span></a>
+    <a href="bookings.php"    class="nav-link"><span class="nav-icon">🪑</span><span class="nav-text">Table Bookings</span></a>
     <a href="users.php"       class="nav-link active"><span class="nav-icon">👥</span><span class="nav-text">Customer CRM</span></a>
     <a href="restaurants.php" class="nav-link"><span class="nav-icon">🍴</span><span class="nav-text">Restaurants</span></a>
     <a href="riders.php"      class="nav-link"><span class="nav-icon">🏍️</span><span class="nav-text">Rider Fleet</span></a>
@@ -72,6 +73,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
 <div class="main-content">
   <div class="page-header">
     <div><h2>👥 Customer CRM</h2><p>Customer profiles, order histories &amp; lifetime value</p></div>
+    <button class="btn-primary" onclick="openModal()">+ Add Customer</button>
   </div>
 
   <div class="controls">
@@ -91,13 +93,60 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
             <th>Total Orders</th>
             <th>Total Spent</th>
             <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody id="usersTableBody">
-          <tr><td colspan="8"><div class="empty-state"><div class="es-icon">👥</div><p>Loading customers…</p></div></td></tr>
+          <tr><td colspan="9"><div class="empty-state"><div class="es-icon">👥</div><p>Loading customers…</p></div></td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div id="userModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:480px;margin:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <h3 id="modalTitle" style="margin:0 0 24px;font-size:20px;">Add Customer</h3>
+    <form id="userForm" onsubmit="saveUser(event)">
+      <input type="hidden" id="userId" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">First Name *</label>
+          <input type="text" id="uFirstName" required placeholder="First name" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Last Name</label>
+          <input type="text" id="uLastName" placeholder="Last name" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:13px;font-weight:600;color:#374151;">Email</label>
+        <input type="email" id="uEmail" placeholder="email@example.com" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Phone</label>
+          <input type="tel" id="uPhone" placeholder="9876543210" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">City</label>
+          <input type="text" id="uCity" placeholder="Mumbai" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:13px;font-weight:600;color:#374151;">Status</label>
+        <select id="uStatus" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;">
+          <option value="1">Active</option>
+          <option value="0">Inactive</option>
+        </select>
+      </div>
+      <div id="userFormMsg" style="margin-bottom:12px;font-size:13px;"></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button type="button" onclick="closeModal()" style="padding:10px 20px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;">Cancel</button>
+        <button type="submit" style="padding:10px 24px;background:#FF4057;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">Save Customer</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -109,6 +158,56 @@ document.addEventListener('click', function(e) {
   if (!e.target.closest('.header-profile')) document.getElementById('profileDropdown').classList.remove('open');
 });
 
+function openModal(user) {
+  document.getElementById('userId').value      = user?.id || '';
+  document.getElementById('uFirstName').value  = user?.first_name || '';
+  document.getElementById('uLastName').value   = user?.last_name || '';
+  document.getElementById('uEmail').value      = user?.email || '';
+  document.getElementById('uPhone').value      = user?.phone || '';
+  document.getElementById('uCity').value       = user?.city || '';
+  document.getElementById('uStatus').value     = user?.is_active !== undefined ? String(user.is_active) : '1';
+  document.getElementById('modalTitle').textContent = user ? 'Edit Customer' : 'Add Customer';
+  document.getElementById('userFormMsg').textContent = '';
+  document.getElementById('userModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('userModal').style.display = 'none'; }
+document.getElementById('userModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function saveUser(e) {
+  e.preventDefault();
+  const msg = document.getElementById('userFormMsg');
+  msg.textContent = 'Saving…';
+  msg.style.color = '#6B7280';
+  const body = {
+    id:         document.getElementById('userId').value,
+    first_name: document.getElementById('uFirstName').value.trim(),
+    last_name:  document.getElementById('uLastName').value.trim(),
+    email:      document.getElementById('uEmail').value.trim(),
+    phone:      document.getElementById('uPhone').value.trim(),
+    city:       document.getElementById('uCity').value.trim(),
+    is_active:  parseInt(document.getElementById('uStatus').value),
+  };
+  fetch('php/save_user.php', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then(r => r.json()).then(res => {
+    if (res.success) {
+      closeModal();
+      loadUsers();
+    } else {
+      msg.textContent = res.message || 'Error saving user.';
+      msg.style.color = '#EF4444';
+    }
+  }).catch(() => {
+    msg.textContent = 'Network error.';
+    msg.style.color = '#EF4444';
+  });
+}
+
 function loadUsers() {
   const search = document.getElementById('searchInput').value.trim();
   const url    = 'php/get_users.php' + (search ? '?search=' + encodeURIComponent(search) : '');
@@ -118,17 +217,17 @@ function loadUsers() {
     .then(r => r.json())
     .then(res => {
       if (!res.success || !res.data || res.data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="es-icon">👥</div><p>No customers found.</p></div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="es-icon">👥</div><p>No customers found. <a href="#" onclick="openModal();return false;">Add one?</a></p></div></td></tr>';
         return;
       }
       tbody.innerHTML = res.data.map((u, i) => {
-        const name    = ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || '—';
-        const initial = name[0].toUpperCase();
+        const name    = ((u.first_name || '') + ' ' + (u.last_name || '')).trim() || u.name || '—';
+        const initial = (name[0] || '?').toUpperCase();
         const color   = AVATAR_COLORS[i % AVATAR_COLORS.length];
         const isActive= parseInt(u.is_active) !== 0;
         const spent   = parseFloat(u.total_spent || 0).toLocaleString('en-IN');
         const orders  = parseInt(u.total_orders || 0).toLocaleString();
-        const regDate = u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : '—';
+        const userData = encodeURIComponent(JSON.stringify(u));
         return `
           <tr>
             <td style="color:#64748B;font-size:13px;">${i + 1}</td>
@@ -137,7 +236,7 @@ function loadUsers() {
                 <div class="row-avatar" style="background:${color};">${initial}</div>
                 <div>
                   <div style="font-weight:700;">${name}</div>
-                  <div style="font-size:12px;color:#64748B;">#CUST-${u.id}</div>
+                  <div style="font-size:12px;color:#64748B;">${u.email || u.phone || '—'}</div>
                 </div>
               </div>
             </td>
@@ -147,11 +246,12 @@ function loadUsers() {
             <td><strong>${orders}</strong></td>
             <td style="font-weight:700;color:#16A34A;">₹${spent}</td>
             <td><span class="badge ${isActive ? 'active' : 'inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
+            <td><button class="btn-outline btn-sm" onclick='openModal(${JSON.stringify(u)})'>Edit</button></td>
           </tr>`;
       }).join('');
     })
     .catch(() => {
-      tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="es-icon">⚠️</div><p>Could not load customers.</p></div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="es-icon">⚠️</div><p>Could not load customers.</p></div></td></tr>';
     });
 }
 loadUsers();

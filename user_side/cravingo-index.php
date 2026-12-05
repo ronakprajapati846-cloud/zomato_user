@@ -13,7 +13,7 @@ body{background:#f8fafc;color:#1c1c1c;min-height:100vh}
 .header-center-location{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;padding:7px 16px;border-radius:50px;cursor:pointer}.location-icon{color:#e23744}.location-text{font-size:13px;font-weight:700}.location-detect-btn{background:none;border:0;color:#e23744;cursor:pointer}.header-right{display:flex;align-items:center;gap:16px}.header-link{color:#333;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px}.header-link:hover{color:#e23744;background:#fff5f5}.cart-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:#f8fafc;border:1px solid #e8e8e8;border-radius:10px;text-decoration:none;font-size:18px;color:#333}.cart-badge{position:absolute;top:-6px;right:-6px;background:#e23744;color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}.header-btn{background:linear-gradient(135deg,#e23744,#ff5252);color:#fff!important;padding:9px 20px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 14px rgba(226,55,68,.3)}
 .order-hero-wrap{max-width:1520px;width:100%;margin:20px auto 0;padding:0 30px}.order-hero-card{position:relative;background:linear-gradient(90deg,rgba(17,24,39,.88),rgba(17,24,39,.55),rgba(17,24,39,.2)),url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1400&q=80') center/cover no-repeat;border-radius:20px;padding:45px 40px;color:#fff;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:25px}.hero-left-content{max-width:620px}.hero-badge-tag{background:linear-gradient(135deg,#e23744,#ff5252);color:#fff;font-size:12px;font-weight:800;padding:6px 14px;border-radius:50px;display:inline-block;margin-bottom:14px}.hero-main-title{font-size:36px;font-weight:900;line-height:1.2;margin-bottom:10px}.hero-subtext{font-size:15px;color:rgba(255,255,255,.88);line-height:1.5;margin-bottom:20px}.hero-loc-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:50px;font-size:13px;font-weight:700;color:#fff;cursor:pointer}.hero-offer-box{background:rgba(0,0,0,.45);backdrop-filter:blur(12px);border:1px dashed rgba(255,255,255,.3);border-radius:16px;padding:20px 24px;text-align:center;min-width:220px}.hero-offer-box h4{color:#fca5a5;font-size:12px;text-transform:uppercase;letter-spacing:1px}.discount-num{font-size:26px;font-weight:900}.hero-offer-box p{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px}
 .filters-container{max-width:1520px;width:100%;margin:22px auto 0;padding:0 30px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}.search-box-wrapper{position:relative;flex:1;min-width:320px}.search-box-wrapper span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#999}.search-box-input{width:100%;background:#fff;border:1.5px solid #e8e8e8;border-radius:50px;padding:12px 20px 12px 42px;font-size:14px;outline:none}.search-box-input:focus{border-color:#e23744}.pill-btn{background:#fff;border:1.5px solid #e8e8e8;color:#444;padding:10px 18px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer}.pill-btn:hover,.pill-btn.active{background:#fff0f0;border-color:#e23744;color:#e23744}
-.order-layout{max-width:1520px;width:100%;margin:28px auto 70px;padding:0 30px;display:grid;grid-template-columns:1fr 360px;gap:30px}.dishes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}.dish-card{background:#fff;border:1px solid #e8e8e8;border-radius:16px;overflow:hidden;transition:.25s;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.04)}.dish-card:hover{transform:translateY(-5px);box-shadow:0 12px 25px rgba(0,0,0,.1)}.dish-img-box{height:180px;position:relative;overflow:hidden;background:#eee}.dish-img-box img{width:100%;height:100%;object-fit:cover}.dish-time-badge{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.75);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px}.dish-rating-badge{position:absolute;top:10px;right:10px;background:#24963f;color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px}.dish-info{padding:16px 18px;display:flex;flex-direction:column;flex:1}.dish-meta-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.badge-veg-dot,.badge-nonveg-dot{width:15px;height:15px;border:1.5px solid #24963f;border-radius:3px;display:flex;align-items:center;justify-content:center}.badge-veg-dot:after{content:'';width:7px;height:7px;background:#24963f;border-radius:50%}.badge-nonveg-dot{border-color:#e23744}.badge-nonveg-dot:after{content:'';width:7px;height:7px;background:#e23744;border-radius:50%}.dish-cuisine{font-size:12px;color:#696969;font-weight:500}.dish-name{font-size:17px;font-weight:800;color:#1c1c1c;margin-bottom:4px;line-height:1.3}.dish-vendor{font-size:13px;color:#696969;margin-bottom:14px}.dish-footer{margin-top:auto;padding-top:12px;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}.dish-price{font-size:18px;font-weight:900}.btn-add-cart{background:#fff;color:#e23744;border:1.5px solid #e23744;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer}.btn-add-cart:hover{background:#e23744;color:#fff}.btn-add-cart:disabled{background:#ddd!important;color:#888!important;border-color:#ccc!important;cursor:not-allowed!important}
+.order-layout{max-width:1520px;width:100%;margin:28px auto 70px;padding:0 30px;display:grid;grid-template-columns:1fr 360px;gap:30px}.dishes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:24px}.dish-card{background:#fff;border:1px solid #e8e8e8;border-radius:16px;overflow:hidden;transition:.25s;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.04)}.dish-card:hover{transform:translateY(-5px);box-shadow:0 12px 25px rgba(0,0,0,.1)}.dish-img-box{height:235px;position:relative;overflow:hidden;background:#eee;border-radius:16px 16px 0 0}.dish-img-box img{width:100%;height:100%;object-fit:cover}.dish-desc{font-size:12.5px;color:#64748b;line-height:1.45;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dish-time-badge{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);color:#fff;font-size:12px;font-weight:750;padding:5px 11px;border-radius:20px;z-index:2}.dish-rating-badge{position:absolute;top:12px;right:12px;background:#24963f;color:#fff;font-size:13px;font-weight:850;padding:4px 10px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:2}.dish-info{padding:16px 18px;display:flex;flex-direction:column;flex:1}.dish-meta-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.badge-veg-dot,.badge-nonveg-dot{width:15px;height:15px;border:1.5px solid #24963f;border-radius:3px;display:flex;align-items:center;justify-content:center}.badge-veg-dot:after{content:'';width:7px;height:7px;background:#24963f;border-radius:50%}.badge-nonveg-dot{border-color:#e23744}.badge-nonveg-dot:after{content:'';width:7px;height:7px;background:#e23744;border-radius:50%}.dish-cuisine{font-size:12px;color:#696969;font-weight:500}.dish-name{font-size:17px;font-weight:800;color:#1c1c1c;margin-bottom:4px;line-height:1.3}.dish-vendor{font-size:13px;color:#696969;margin-bottom:14px}.dish-footer{margin-top:auto;padding-top:12px;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center}.dish-price{font-size:18px;font-weight:900}.btn-add-cart{background:#fff;color:#e23744;border:1.5px solid #e23744;padding:7px 18px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer}.btn-add-cart:hover{background:#e23744;color:#fff}.btn-add-cart:disabled{background:#ddd!important;color:#888!important;border-color:#ccc!important;cursor:not-allowed!important}
 .cart-sidebar-card{background:#fff;border:1px solid #e8e8e8;border-radius:16px;padding:24px;position:sticky;top:90px;height:fit-content;box-shadow:0 4px 20px rgba(0,0,0,.05)}.cart-side-head{display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #f0f0f0;margin-bottom:16px}.cart-side-head h3{font-size:18px}.cart-item-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f8f8f8;font-size:13px}.cart-subtotal{margin-top:16px;padding-top:14px;border-top:2px dashed #e8e8e8;display:flex;justify-content:space-between;font-size:16px;font-weight:800}.btn-checkout-side{width:100%;padding:14px;background:linear-gradient(135deg,#e23744,#ff5252);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:800;margin-top:18px;cursor:pointer}
 .modal-loc-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}.modal-loc-overlay.active{display:flex}.modal-loc-card{background:#fff;border-radius:20px;padding:30px;width:100%;max-width:440px}.loc-option-btn{width:100%;text-align:left;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;font-weight:700;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between}.btn-detect-gps{width:100%;padding:14px;background:linear-gradient(135deg,#e23744,#ff5252);color:#fff;border:0;border-radius:12px;font-weight:800;cursor:pointer;margin-bottom:18px}.toast-pop{position:fixed;bottom:24px;right:24px;background:#1c1c1c;color:#fff;padding:14px 22px;border-radius:10px;font-size:14px;font-weight:600;z-index:10000;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;border-left:4px solid #10b981}.toast-pop.show{opacity:1;transform:translateY(0)}
 .firebase-status{font-size:12px;font-weight:700;padding:6px 10px;border-radius:20px;background:#ecfdf5;color:#059669}.empty-menu{grid-column:1/-1;text-align:center;padding:60px 20px;background:#fff;border:1px dashed #ddd;border-radius:16px;color:#888}
@@ -156,31 +156,12 @@ body{background:#f8fafc;color:#1c1c1c;min-height:100vh}
 </div>
 
 <div class="order-layout"><div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h2 style="font-size:22px;font-weight:800" id="resultTitle">Available Carts & Stalls</h2><span id="restoStatusBadge" class="firebase-status">● Firebase Menu Live</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h2 style="font-size:22px;font-weight:800" id="resultTitle">Available Carts & Stalls</h2><span id="restoStatusBadge" style="background:#ecfdf5;color:#059669;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700">● Live Menu</span></div>
 <div id="restClosedBanner" style="display:none;background:#fff3f3;border:1px solid #ffcdd2;border-radius:10px;padding:14px 20px;margin-bottom:18px">🔴 Restaurant is Currently Closed</div>
 
 <!-- ORIGINAL STATIC DISHES + LIVE FIREBASE DISHES -->
 <div class="dishes-grid" id="dishesGrid">
 
-<div class="dish-card" data-category="chaat" data-name="Pani Puri"><div class="dish-img-box"><img src="food-panipuri.png" alt="Pani Puri"><div class="dish-time-badge">⚡ 20-25 min</div><div class="dish-rating-badge">★ 4.7</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">Chaat • Street Food</span></div><div class="dish-name">Pani Puri</div><div class="dish-vendor">📍 Pani Puri Wala • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹120</div><button class="btn-add-cart" onclick="addToCart('Pani Puri',120,'Pani Puri Wala','food-panipuri.png','chaat')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="momos" data-name="Dragon Momos"><div class="dish-img-box"><img src="food-momos.png" alt="Dragon Momos"><div class="dish-time-badge">⚡ 25-30 min</div><div class="dish-rating-badge">★ 4.3</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-nonveg-dot"></span><span class="dish-cuisine">Momos • Tibetan</span></div><div class="dish-name">Dragon Momos</div><div class="dish-vendor">📍 Dragon Momos • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹150</div><button class="btn-add-cart" onclick="addToCart('Dragon Momos',150,'Dragon Momos','food-momos.png','momos')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="dosa" data-name="Masala Dosa"><div class="dish-img-box"><img src="food-dosa.png" alt="Masala Dosa"><div class="dish-time-badge">⚡ 20 min</div><div class="dish-rating-badge">★ 4.6</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">Dosa • South Indian</span></div><div class="dish-name">Masala Dosa</div><div class="dish-vendor">📍 Anna Dosa Corner • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹130</div><button class="btn-add-cart" onclick="addToCart('Masala Dosa',130,'Anna Dosa','food-dosa.png','dosa')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="chaat" data-name="Chole Bhature"><div class="dish-img-box"><img src="food-chole-bhature.png" alt="Chole Bhature"><div class="dish-time-badge">⚡ 25 min</div><div class="dish-rating-badge">★ 4.4</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">North Indian • Punjabi</span></div><div class="dish-name">Chole Bhature</div><div class="dish-vendor">📍 Chole Bhature Hub • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹180</div><button class="btn-add-cart" onclick="addToCart('Chole Bhature',180,'Chole Bhature Hub','food-chole-bhature.png','chaat')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="biryani" data-name="Chicken Biryani"><div class="dish-img-box"><img src="biryani-wala-stall.jpg" alt="Chicken Biryani"><div class="dish-time-badge">⚡ 30 min</div><div class="dish-rating-badge">★ 4.5</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-nonveg-dot"></span><span class="dish-cuisine">Biryani • Mughlai</span></div><div class="dish-name">Chicken Biryani</div><div class="dish-vendor">📍 Biryani Wala • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹350</div><button class="btn-add-cart" onclick="addToCart('Chicken Biryani',350,'Biryani Wala','biryani-wala-stall.jpg','biryani')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="thali" data-name="Kathiyawadi Thali"><div class="dish-img-box"><img src="delicious-gujarati-kathiyawadi-thali-authentic-indian-meal-with-variety-dishes-cheese_1014870-8455.avif" alt="Kathiyawadi Thali"><div class="dish-time-badge">⚡ 35 min</div><div class="dish-rating-badge">★ 4.4</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">Thali • Traditional</span></div><div class="dish-name">Kathiyawadi Thali</div><div class="dish-vendor">📍 Desi Dhaba • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹420</div><button class="btn-add-cart" onclick="addToCart('Kathiyawadi Thali',420,'Desi Dhaba','delicious-gujarati-kathiyawadi-thali-authentic-indian-meal-with-variety-dishes-cheese_1014870-8455.avif','thali')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="chinese" data-name="Hakka Noodles"><div class="dish-img-box"><img src="Veg-Hakka-Noodles-2-3.jpg" alt="Hakka Noodles"><div class="dish-time-badge">⚡ 25 min</div><div class="dish-rating-badge">★ 4.6</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">Chinese • Asian</span></div><div class="dish-name">Hakka Noodles</div><div class="dish-vendor">📍 Dragon Wok • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹220</div><button class="btn-add-cart" onclick="addToCart('Hakka Noodles',220,'Dragon Wok','Veg-Hakka-Noodles-2-3.jpg','chinese')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="paneer" data-name="Paneer Tikka"><div class="dish-img-box"><img src="paneer-11.jpg" alt="Paneer Tikka"><div class="dish-time-badge">⚡ 28 min</div><div class="dish-rating-badge">★ 4.1</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">Pure Veg • North Indian</span></div><div class="dish-name">Paneer Tikka</div><div class="dish-vendor">📍 Paneer Palace • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹280</div><button class="btn-add-cart" onclick="addToCart('Paneer Tikka',280,'Paneer Palace','paneer-11.jpg','paneer')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="chinese" data-name="Salmon Sushi Roll"><div class="dish-img-box"><img src="realistic-of-sushi-close-up-foodgraphy-ai-generated-photo.jpg" alt="Sushi Roll"><div class="dish-time-badge">⚡ 30 min</div><div class="dish-rating-badge">★ 4.2</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-nonveg-dot"></span><span class="dish-cuisine">Japanese • Sushi</span></div><div class="dish-name">Salmon Sushi Roll</div><div class="dish-vendor">📍 Sushi House • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹800</div><button class="btn-add-cart" onclick="addToCart('Salmon Sushi Roll',800,'Sushi House','realistic-of-sushi-close-up-foodgraphy-ai-generated-photo.jpg','chinese')">+ Add</button></div></div></div>
-
-<div class="dish-card" data-category="paneer" data-name="Butter Paneer"><div class="dish-img-box"><img src="Butter-Paneer.jpg" alt="Butter Paneer"><div class="dish-time-badge">⚡ 30 min</div><div class="dish-rating-badge">★ 4.5</div></div><div class="dish-info"><div class="dish-meta-top"><span class="badge-veg-dot"></span><span class="dish-cuisine">North Indian • Paneer</span></div><div class="dish-name">Butter Paneer</div><div class="dish-vendor">📍 Paneer Palace • <span class="vendor-loc">Local Area</span></div><div class="dish-footer"><div class="dish-price">₹280</div><button class="btn-add-cart" onclick="addToCart('Butter Paneer',280,'Paneer Palace','Butter-Paneer.jpg','paneer')">+ Add</button></div></div></div>
 
 </div></div>
 
@@ -469,178 +450,116 @@ const _dcObs = new MutationObserver(muts=>{
 _dcObs.observe(document.getElementById('dishesGrid')||document.body,{childList:true,subtree:true});
 </script>
 
-<!-- FIREBASE LIVE RESTAURANT MENU -->
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import{getDatabase,ref,onValue}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+<!-- LIVE RESTAURANT MENU (SUPABASE / LOCAL STORAGE) -->
+<script>
+(function() {
+  const restaurantName = localStorage.getItem('restaurant_name') || localStorage.getItem('restaurantName') || 'Pizza Palace';
+  
+  function getLiveMenuItems() {
+    let saved = [];
+    try {
+      saved = JSON.parse(localStorage.getItem('cravingo_menu_items') || '[]');
+    } catch(e) { saved = []; }
 
-const firebaseConfig={
-apiKey:"AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
-authDomain:"food-delivery-tracking-bbcd3.firebaseapp.com",
-databaseURL:"https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app",
-projectId:"food-delivery-tracking-bbcd3",
-storageBucket:"food-delivery-tracking-bbcd3.firebasestorage.app",
-messagingSenderId:"650295728412",
-appId:"1:650295728412:web:62f087fb44e202f0c502d9",
-measurementId:"G-4WQHWE7XE1"
-};
-const app=initializeApp(firebaseConfig),db=getDatabase(app);
-const restaurantName=localStorage.getItem('restaurant_name')||localStorage.getItem('restaurantName')||'Pizza Palace';
-const restaurantKey=restaurantName.trim().replace(/[.#$[\]\/]/g,'').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^_+|_+$/g,'');
-const menuRef=ref(db,`restaurants/${restaurantKey}/menu`);
+    if (saved && saved.length > 0) {
+      return saved.filter(x => x && x.available !== false);
+    }
 
-onValue(menuRef,snap=>{
- const data=snap.val()||{};
+    return [
+      { id: "d1", name: "Farmhouse Deluxe Pizza", price: 349, category: "pizza", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&q=80", description: "Fresh dough topped with mozzarella, crisp bell peppers, sweet corn, mushrooms, and black olives.", restaurant: restaurantName },
+      { id: "d2", name: "Paneer Butter Masala", price: 289, category: "paneer", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700&q=80", description: "Cottage cheese cubes simmered in a rich, buttery, spiced tomato cashew gravy with fresh cream.", restaurant: restaurantName },
+      { id: "d3", name: "Crispy Veg Supreme Burger", price: 149, category: "burger", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", description: "Golden fried crispy patty topped with melted cheese slice, crisp lettuce, jalapeños, and tangy sauce.", restaurant: restaurantName },
+      { id: "d4", name: "Hyderabadi Dum Biryani", price: 319, category: "biryani", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=700&q=80", description: "Aromatic long-grain basmati rice cooked on slow dum with fragrant spices, herbs, and served with raita.", restaurant: restaurantName },
+      { id: "d6", name: "Darjeeling Steamed Momos", price: 129, category: "momos", img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=700&q=80", description: "Steamed dumplings filled with finely chopped seasoned veggies, served with fiery red chili dip.", restaurant: restaurantName },
+      { id: "d7", name: "Crispy Masala Dosa", price: 159, category: "dosa", img: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=700&q=80", description: "Crispy golden crepe stuffed with mildly spiced potato masala, served with coconut chutney & hot sambar.", restaurant: restaurantName },
+      { id: "d8", name: "Hakka Noodles & Manchurian", price: 229, category: "chinese", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=700&q=80", description: "Wok-tossed noodles with crunchy vegetables paired with savory veg manchurian in rich garlic gravy.", restaurant: restaurantName },
+      { id: "d9", name: "Royal Special Thali", price: 299, category: "thali", img: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=700&q=80", description: "Wholesome combo of paneer curry, dal tadka, jeera rice, 3 butter rotis, salad, papad, and sweet dish.", restaurant: restaurantName },
+      { id: "d10", name: "Chocolate Lava Cake", price: 129, category: "dessert", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700&q=80", description: "Warm moist chocolate cake with a gooey, molten chocolate center that oozes with every bite.", restaurant: restaurantName }
+    ];
+  }
 
- // Rebuild Firebase cards from the CURRENT database snapshot.
- // If Restaurant Panel deletes an item, it is absent from this
- // snapshot, so its Index card is removed automatically.
- document.querySelectorAll('.firebase-menu-card').forEach(e=>e.remove());
+  function renderLiveMenu() {
+    const items = getLiveMenuItems();
+    const grid = document.getElementById('dishesGrid');
+    if (!grid) return;
 
- const items=Object.entries(data)
-   .map(([id,x])=>({id,...x}))
-   .filter(x=>x && x.available!==false);
+    grid.innerHTML = '';
 
- const grid=document.getElementById('dishesGrid');
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'dish-card live-menu-card';
+      card.dataset.category = String(item.category || 'other').toLowerCase();
+      card.dataset.name = item.name || '';
 
- items.forEach(item=>{
-  const card=document.createElement('div');
+      const img = item.img || item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80';
+      const resto = item.restaurant_name || item.restaurant || restaurantName;
 
-  card.className='dish-card firebase-menu-card';
-  card.dataset.category=String(item.category||'other').toLowerCase();
-  card.dataset.name=item.name||'';
+      card.innerHTML = `
+        <div class="dish-img-box">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name || 'Food')}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80'">
+          <div class="dish-time-badge">⚡ 25-35 min</div>
+          <div class="dish-rating-badge">★ 4.5</div>
+        </div>
+        <div class="dish-info">
+          <div class="dish-meta-top">
+            <span class="badge-veg-dot"></span>
+            <span class="dish-cuisine">${escapeHtml(item.category || 'Food')}</span>
+          </div>
+          <div class="dish-name">${escapeHtml(item.name || 'Unnamed Food')}</div>
+          ${item.description ? `<div class="dish-desc">${escapeHtml(item.description)}</div>` : ''}
+          <div class="dish-vendor">📍 ${escapeHtml(resto)} • <span class="vendor-loc">Local Area</span></div>
+          <div class="dish-footer">
+            <div class="dish-price">₹${Number(item.price) || 0}</div>
+            <button class="btn-add-cart" type="button">+ Add</button>
+          </div>
+        </div>
+      `;
 
-  const img=item.img||item.image||
-    'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80';
+      card.querySelector('.btn-add-cart').addEventListener('click', () => {
+        addToCart(item.name, Number(item.price) || 0, resto, img, item.category || 'other');
+      });
 
-  const restaurant=
-    item.restaurant_name||
-    item.restaurant||
-    restaurantName;
+      grid.appendChild(card);
+    });
 
-  card.innerHTML=`
-   <div class="dish-img-box">
-    <img
-      src="${escapeHtml(img)}"
-      alt="${escapeHtml(item.name||'Food')}"
-      onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80'"
-    >
-    <div class="dish-time-badge">⚡ 25-35 min</div>
-    <div class="dish-rating-badge">★ 4.5</div>
-   </div>
+    addCategories(items);
+    if (typeof filterDishes === 'function') filterDishes();
 
-   <div class="dish-info">
-    <div class="dish-meta-top">
-     <span class="badge-veg-dot"></span>
-     <span class="dish-cuisine">
-      ${escapeHtml(item.category||'Food')}
-     </span>
-    </div>
+    const badge = document.getElementById('restoStatusBadge');
+    if (badge) {
+      badge.textContent = `● ${items.length} Live Items`;
+      badge.style.background = '#ecfdf5';
+      badge.style.color = '#059669';
+    }
+  }
 
-    <div class="dish-name">
-     ${escapeHtml(item.name||'Unnamed Food')}
-    </div>
+  function addCategories(items) {
+    const box = document.querySelector('.filters-container');
+    if (!box) return;
 
-    <div class="dish-vendor">
-     📍 ${escapeHtml(restaurant)}
-     • <span class="vendor-loc">Local Area</span>
-    </div>
+    [...new Set(items.map(x => String(x.category || 'other').toLowerCase()))].forEach(cat => {
+      const exists = [...box.querySelectorAll('.pill-btn')].some(btn => {
+        const dynamic = String(btn.dataset.dynamicCategory || '').toLowerCase();
+        const label = String(btn.textContent || '').trim().toLowerCase();
+        return dynamic === cat || label === cat || label === ('🍴 ' + cat);
+      });
+      if (exists) return;
 
-    <div class="dish-footer">
-     <div class="dish-price">
-      ₹${Number(item.price)||0}
-     </div>
-     <button class="btn-add-cart">+ Add</button>
-    </div>
-   </div>
-  `;
+      const b = document.createElement('button');
+      b.className = 'pill-btn';
+      b.dataset.dynamicCategory = cat;
+      b.textContent = '🍴 ' + cat.charAt(0).toUpperCase() + cat.slice(1);
+      b.onclick = () => { if (typeof setCategoryFilter === 'function') setCategoryFilter(cat, b); };
+      box.appendChild(b);
+    });
+  }
 
-  card.querySelector('.btn-add-cart').addEventListener(
-   'click',
-   ()=>{
-    addToCart(
-      item.name,
-      Number(item.price)||0,
-      restaurant,
-      img,
-      item.category||'other'
-    );
-   }
-  );
-
-  grid.appendChild(card);
- });
-
- addCategories(items);
-
- // Re-apply active category/search after every Firebase change.
- filterDishes();
-
- const badge=document.getElementById('restoStatusBadge');
-
- if(badge){
-  badge.textContent=
-   `● ${items.length} Live Menu Item${items.length===1?'':'s'}`;
-  badge.style.background='#ecfdf5';
-  badge.style.color='#059669';
- }
-
-},err=>{
- console.error('Firebase menu error:',err);
-
- const badge=document.getElementById('restoStatusBadge');
-
- if(badge){
-  badge.textContent='● Firebase Error';
-  badge.style.background='#fff1f2';
-  badge.style.color='#e23744';
- }
-
- showToast('❌ Firebase menu load error');
-});
-function addCategories(items){
- const box=document.querySelector('.filters-container');
- if(!box)return;
-
- [...new Set(
-   items.map(x=>String(x.category||'other').toLowerCase())
- )].forEach(cat=>{
-
-  const exists=[
-   ...box.querySelectorAll('.pill-btn')
-  ].some(btn=>{
-   const dynamic=String(
-    btn.dataset.dynamicCategory||''
-   ).toLowerCase();
-
-   const label=String(
-    btn.textContent||''
-   ).trim().toLowerCase();
-
-   return dynamic===cat ||
-          label===cat ||
-          label===('🍴 '+cat);
-  });
-
-  if(exists)return;
-
-  const b=document.createElement('button');
-
-  b.className='pill-btn';
-  b.dataset.dynamicCategory=cat;
-  b.textContent=
-    '🍴 '+
-    cat.charAt(0).toUpperCase()+
-    cat.slice(1);
-
-  b.onclick=()=>{
-    setCategoryFilter(cat,b);
-  };
-
-  box.appendChild(b);
- });
-}
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderLiveMenu);
+  } else {
+    renderLiveMenu();
+  }
+})();
 </script>
 </body>
 </html>

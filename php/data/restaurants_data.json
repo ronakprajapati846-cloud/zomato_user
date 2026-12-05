@@ -1,0 +1,33 @@
+[
+    {
+        "id": "demo_pizza_palace",
+        "name": "Pizza Palace",
+        "cuisine_type": "Italian, Pizza, Fast Food",
+        "owner_name": "Rajesh Sharma",
+        "email": "restaurant@cravingo.com",
+        "phone": "9876543210",
+        "address": "Shop 12, Food Street, Main Market",
+        "city": "Mumbai",
+        "is_open": 1,
+        "is_active": 1,
+        "rating": 4.8,
+        "total_reviews": 124,
+        "created_at": "2026-10-01 00:00:00",
+        "updated_at": "2026-10-31 11:22:07"
+    },
+    {
+        "id": "7ba2d860-320a-4052-9b0b-0c639a2777cd",
+        "name": "Pizza Palace",
+        "email": "restaurant@cravingo.com",
+        "owner_name": "Rajesh Sharma",
+        "phone": "9876543210",
+        "address": "Shop 12, Food Street, Main Market",
+        "city": "Mumbai",
+        "cuisine_type": "Italian, Pizza, Fast Food",
+        "rating": 4.8,
+        "is_open": 1,
+        "is_active": 1,
+        "created_at": "2026-10-31 11:26:19",
+        "updated_at": "2026-11-26 04:09:14"
+    }
+]

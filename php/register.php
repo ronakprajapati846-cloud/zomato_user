@@ -1,96 +1,69 @@
 <?php
+/**
+ * php/register.php
+ *
+ * NOTE: Registration is now handled client-side via Supabase JS SDK.
+ * This endpoint accepts a POST from the JS after successful Supabase signUp
+ * to create a PHP session AND save user to local JSON store (for admin panel).
+ */
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
-require_once __DIR__.'/db.php';
+header('Access-Control-Allow-Credentials: true');
+header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
 
-$data = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 
-$name     = trim($data['name']     ?? '');
-$email    = trim($data['email']    ?? '');
-$phone    = trim($data['phone']    ?? '');
-$password = $data['password'] ?? '';
+session_start();
+require_once __DIR__ . '/local_store.php';
 
-if (!$name || !$email || !$phone || !$password) {
-    echo json_encode(['success'=>false,'message'=>'Saare fields bharo']); exit;
-}
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo json_encode(['success'=>false,'message'=>'Valid email daalo']); exit;
-}
-if (strlen($password) < 6) {
-    echo json_encode(['success'=>false,'message'=>'Password minimum 6 characters ka hona chahiye']); exit;
-}
+$data  = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+$id    = trim($data['id'] ?? $data['uid'] ?? '');
+$name  = trim($data['name']  ?? '');
+$email = trim(strtolower($data['email'] ?? ''));
+$phone = preg_replace('/[^0-9]/', '', $data['phone'] ?? '');
 
-// Email duplicate check — prepared statement
-$stmt = mysqli_prepare($conn, "SELECT id FROM users WHERE email=? LIMIT 1");
-mysqli_stmt_bind_param($stmt, 's', $email);
-mysqli_stmt_execute($stmt);
-mysqli_stmt_store_result($stmt);
-if (mysqli_stmt_num_rows($stmt) > 0) {
-    echo json_encode(['success'=>false,'message'=>'Yeh email already registered hai']); exit;
-}
-mysqli_stmt_close($stmt);
+// If valid user data posted after Supabase signup, create PHP session
+if ($id && $email) {
+    $nameParts  = explode(' ', $name, 2);
+    $first_name = $nameParts[0] ?? ($name ?: explode('@', $email)[0]);
+    $last_name  = $nameParts[1] ?? '';
 
-// Phone duplicate check — Fix: pehle phone bhi check karo
-$stmt2 = mysqli_prepare($conn, "SELECT id FROM users WHERE phone=? LIMIT 1");
-mysqli_stmt_bind_param($stmt2, 's', $phone);
-mysqli_stmt_execute($stmt2);
-mysqli_stmt_store_result($stmt2);
-if (mysqli_stmt_num_rows($stmt2) > 0) {
-    echo json_encode(['success'=>false,'message'=>'Yeh phone number already registered hai']); exit;
-}
-mysqli_stmt_close($stmt2);
+    $_SESSION['user'] = [
+        'id'    => $id,
+        'name'  => $name ?: $first_name,
+        'email' => $email,
+        'phone' => $phone,
+        'city'  => '',
+    ];
 
-// Split name into first + last
-$parts      = explode(' ', $name, 2);
-$first_name = $parts[0];
-$last_name  = $parts[1] ?? '';
-$hash       = password_hash($password, PASSWORD_BCRYPT);
+    // Save to local JSON store (so admin panel shows it)
+    localSaveUser([
+        'id'         => $id,
+        'first_name' => $first_name,
+        'last_name'  => $last_name,
+        'name'       => $name ?: $first_name,
+        'email'      => $email,
+        'phone'      => $phone,
+        'city'       => '',
+        'is_active'  => 1,
+    ]);
 
-// Insert — prepared statement
-$stmt3 = mysqli_prepare($conn, "INSERT INTO users (first_name, last_name, email, phone, password_hash) VALUES (?, ?, ?, ?, ?)");
-mysqli_stmt_bind_param($stmt3, 'sssss', $first_name, $last_name, $email, $phone, $hash);
-
-if (mysqli_stmt_execute($stmt3)) {
-    $id = mysqli_insert_id($conn);
-    
-    // ── Save user in Cloud Firestore ─────────────────────────
-    $firestoreSaved = false;
-    $fsPath = __DIR__ . '/../php_firebase/firebase_order.php';
-    if (file_exists($fsPath)) {
-        require_once $fsPath;
-        try {
-            $userDocData = [
-                'id'         => (int)$id,
-                'user_id'    => (int)$id,
-                'uid'        => (string)$id,
-                'first_name' => $first_name,
-                'last_name'  => $last_name,
-                'name'       => $name,
-                'email'      => $email,
-                'phone'      => $phone,
-                'is_active'  => true,
-            ];
-            // Save under both numeric id and email key for easy lookup
-            saveUserToFirestore((string)$id, $userDocData);
-            $cleanEmail = preg_replace('/[^a-zA-Z0-9_-]/', '_', $email);
-            if ($cleanEmail) {
-                saveUserToFirestore('email_' . $cleanEmail, $userDocData);
-            }
-            $firestoreSaved = true;
-        } catch (Throwable $e) {
-            error_log("Firestore user register warning: " . $e->getMessage());
+    // Also try Supabase sync
+    $supabaseFile = __DIR__ . '/supabase.php';
+    if (is_file($supabaseFile)) {
+        require_once $supabaseFile;
+        if (function_exists('supabaseSaveUser')) {
+            supabaseSaveUser($_SESSION['user']);
         }
     }
 
-    echo json_encode([
-        'success'         => true,
-        'message'         => 'Registration successful!',
-        'user'            => ['id'=>$id,'name'=>$name,'email'=>$email,'phone'=>$phone],
-        'firestore_saved' => $firestoreSaved
-    ]);
-} else {
-    echo json_encode(['success'=>false,'message'=>'Error: '.mysqli_stmt_error($stmt3)]);
+    echo json_encode(['success' => true, 'message' => 'Session created.', 'user' => $_SESSION['user']]);
+    exit;
 }
-mysqli_stmt_close($stmt3);
-mysqli_close($conn);
-?>
+
+// Old flow fallback
+echo json_encode([
+    'success' => false,
+    'message' => 'Registration is handled via Supabase JS SDK in the browser. Please use the signup page directly.',
+]);

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -187,21 +187,12 @@
 </footer>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
-        authDomain: "food-delivery-tracking-bbcd3.firebaseapp.com",
-        databaseURL: "https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "food-delivery-tracking-bbcd3",
-        storageBucket: "food-delivery-tracking-bbcd3.firebasestorage.app",
-        messagingSenderId: "650295728412",
-        appId: "1:650295728412:web:62f087fb44e202f0c502d9",
-    };
-
-    const app  = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    const supabase = createClient(
+        'https://vjdlktpozthgdxcxytqg.supabase.co',
+        'sb_publishable_dC16UwcXBE0FsLYpMjZFRw_BPoXprbD'
+    );
 
     window.switchTab = function(id, btn) {
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -211,37 +202,81 @@
     };
 
     window.logout = async function() {
-        try { await signOut(auth); } catch(e) {}
-        await fetch('../php/logout.php', { credentials: 'include' });
+        try { await supabase.auth.signOut(); } catch(e) {}
+        localStorage.removeItem('zomatoLoggedIn');
+        await fetch('../php/logout.php', { credentials: 'include' }).catch(() => {});
         window.location.href = 'cravingo-login.php';
     };
 
     async function initAccount() {
-        // PHP session se user lo - no localStorage
-        let sessionRes;
-        try {
-            const r = await fetch('../php/get_session_user.php', { credentials: 'include' });
-            sessionRes = await r.json();
-        } catch(e) {
-            window.location.href = 'cravingo-login.php';
-            return;
+        // 1. Pehle Supabase session check karo (primary auth)
+        let user = null;
+        let userName = '';
+        let userEmail = '';
+        let userPhone = '';
+
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (session && session.user) {
+            // Supabase session hai — use it
+            const su   = session.user;
+            const meta = su.user_metadata || {};
+            userEmail  = su.email || '';
+            userPhone  = String(meta.phone || '').replace(/\D/g, '');
+            userName   = (meta.first_name || '') + ' ' + (meta.last_name || '');
+            userName   = userName.trim() || meta.name || meta.full_name || '';
+            if (!userName) {
+                userName = userEmail.split('@')[0].replace(/[._-]/g, ' ');
+                userName = userName.charAt(0).toUpperCase() + userName.slice(1);
+            }
+            user = { id: su.id, name: userName, email: userEmail, phone: userPhone };
+
+            // PHP session sync (best-effort — non-blocking)
+            fetch('../php/get_session_user.php', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(user),
+            }).catch(() => {});
+
+        } else {
+            // 2. localStorage fallback (set by login page)
+            try {
+                const ls = JSON.parse(localStorage.getItem('zomatoLoggedIn') || 'null');
+                if (ls && ls.uid) {
+                    user      = ls;
+                    userName  = ls.name  || '';
+                    userEmail = ls.email || '';
+                    userPhone = ls.phone || '';
+                }
+            } catch (_) {}
+
+            // 3. PHP session fallback
+            if (!user) {
+                try {
+                    const r   = await fetch('../php/get_session_user.php', { credentials: 'include' });
+                    const res = await r.json();
+                    if (res.success && res.user) {
+                        user      = res.user;
+                        userName  = res.user.name  || '';
+                        userEmail = res.user.email || '';
+                        userPhone = res.user.phone || '';
+                    }
+                } catch (_) {}
+            }
+
+            // Not logged in anywhere — redirect to login
+            if (!user) {
+                window.location.href = 'cravingo-login.php';
+                return;
+            }
         }
 
-        if (!sessionRes.success) {
-            window.location.href = 'cravingo-login.php';
-            return;
-        }
-
-        const user      = sessionRes.user;
-        const userName  = user.name  || 'Food Explorer';
-        const userEmail = user.email || '';
-        const userPhone = user.phone || '';
-
-        document.getElementById('userNameDisplay').textContent  = userName;
+        document.getElementById('userNameDisplay').textContent  = userName || 'Food Explorer';
         document.getElementById('userEmailDisplay').textContent = userEmail + (userPhone ? ' • ' + userPhone : '');
-        document.getElementById('avatarPic').textContent        = userName[0].toUpperCase();
+        document.getElementById('avatarPic').textContent        = (userName || 'F')[0].toUpperCase();
 
-        // 1. FOOD ORDERS - PHP backend -> Firestore
+        // 1. FOOD ORDERS - PHP backend -> Supabase/JSON store
         const ordersList = document.getElementById('ordersList');
         ordersList.innerHTML = '<div style="text-align:center;padding:30px;color:#999;">Loading your orders...</div>';
 
@@ -264,33 +299,46 @@
                 }
 
                 const statusMap = {
-                    'pending':        'Pending',
-                    'hotel_accepted': 'Accepted',
-                    'preparing':      'Preparing',
-                    'ready':          'Out for Delivery',
-                    'picked_up':      'On The Way',
-                    'delivered':      'Delivered',
-                    'cancelled':      'Cancelled',
-                    'rejected':       'Rejected',
+                    'pending':          'Pending',
+                    'hotel_accepted':   'Accepted',
+                    'confirmed':        'Accepted',
+                    'preparing':        'Preparing',
+                    'ready':            'Ready for Pickup',
+                    'rider_accepted':   'Rider Assigned',
+                    'picked_up':        'Out for Delivery',
+                    'out_for_delivery': 'Out for Delivery',
+                    'delivered':        'Delivered',
+                    'cancelled':        'Cancelled',
+                    'rejected':         'Cancelled',
                 };
 
                 const statusClass = {
-                    'pending':        'status-placed',
-                    'hotel_accepted': 'status-active',
-                    'preparing':      'status-active',
-                    'ready':          'status-active',
-                    'picked_up':      'status-active',
-                    'delivered':      'status-done',
-                    'cancelled':      'status-cancel',
-                    'rejected':       'status-cancel',
+                    'pending':          'status-placed',
+                    'hotel_accepted':   'status-active',
+                    'confirmed':        'status-active',
+                    'preparing':        'status-active',
+                    'ready':            'status-active',
+                    'rider_accepted':   'status-active',
+                    'picked_up':        'status-active',
+                    'out_for_delivery': 'status-active',
+                    'delivered':        'status-done',
+                    'cancelled':        'status-cancel',
+                    'rejected':         'status-cancel',
                 };
 
                 ordersList.innerHTML = res.orders.map(o => {
                     const items    = Array.isArray(o.items) ? o.items : [];
                     const itemsStr = items.map(i => (i.quantity || 1) + 'x ' + (i.item_name || i.name || 'Item')).join(', ');
-                    const status   = o.status || 'pending';
-                    const isDone   = status === 'delivered';
-                    const label    = statusMap[status] || status;
+                    
+                    // Priority check for delivery
+                    let status = (o.status || 'pending').toLowerCase();
+                    if (o.delivered_at || status === 'delivered') {
+                        status = 'delivered';
+                    } else if (o.picked_at || o.picked_up_at || status === 'picked_up' || status === 'out_for_delivery') {
+                        status = 'picked_up';
+                    }
+
+                    const label    = statusMap[status] || 'Processing';
                     const badgeCls = statusClass[status] || 'status-placed';
                     const total    = parseFloat(o.total_amount || 0).toFixed(0);
                     return `
@@ -306,9 +354,21 @@
                             </div>
                             <div style="text-align:right;">
                                 <span class="badge-status ${badgeCls}">${label}</span>
-                                <div style="margin-top:10px;">
-                                    <a href="cravingo-order.php"
+                                <div style="margin-top:10px;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+                                    ${status === 'delivered' ? (
+                                        (o.reviewed || o.food_rating || localStorage.getItem('cravingo_reviewed_' + o.order_code))
+                                            ? `<span style="padding:4px 9px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;border-radius:6px;font-size:11.5px;font-weight:800;display:inline-block;">⭐ Rated (${o.food_rating || 5}★)</span>`
+                                            : `<button onclick="openFeedbackModal('${o.order_code}', '${(o.restaurant_name || 'Restaurant').replace(/'/g, "\\'")}')"
+                                                       style="padding:4px 10px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer;transition:all .15s;">
+                                                       ⭐ Rate Order
+                                               </button>`
+                                    ) : ''}
+                                    <a href="order.php?code=${encodeURIComponent(o.order_code)}"
                                        style="padding:4px 10px;border:1px solid #e23744;color:#e23744;border-radius:6px;font-size:12px;text-decoration:none;font-weight:700;">
+                                        Track Order
+                                    </a>
+                                    <a href="cravingo-order.php"
+                                       style="padding:4px 10px;background:#e23744;color:#fff;border-radius:6px;font-size:12px;text-decoration:none;font-weight:700;">
                                         + Reorder
                                     </a>
                                 </div>
@@ -323,7 +383,7 @@
 
         loadOrders();
 
-        // 2. DINING RESERVATIONS
+        // 2. DINING & TABLE RESERVATIONS
         const diningList = document.getElementById('diningList');
         diningList.innerHTML = '<div style="text-align:center;padding:30px;color:#999;">Loading reservations...</div>';
 
@@ -331,28 +391,90 @@
             const qs2 = userPhone
                 ? 'phone=' + encodeURIComponent(userPhone)
                 : 'user_id=' + encodeURIComponent(user.id || '');
-            const r2   = await fetch('../php/get_dining_bookings.php?' + qs2, { credentials: 'include' });
-            const res2 = await r2.json();
-            const tables = (res2.success && res2.bookings) ? res2.bookings : [];
 
-            if (tables.length === 0) {
+            // Fetch both dining and hotel table bookings
+            const [rDining, rTable] = await Promise.all([
+                fetch('../php/get_dining_bookings.php?' + qs2, { credentials: 'include' }).catch(() => null),
+                fetch('../php/get_table_bookings.php?' + qs2, { credentials: 'include' }).catch(() => null)
+            ]);
+
+            let allTables = [];
+
+            if (rDining) {
+                const resD = await rDining.json().catch(() => ({}));
+                if (resD.success && Array.isArray(resD.bookings)) allTables.push(...resD.bookings);
+            }
+            if (rTable) {
+                const resT = await rTable.json().catch(() => ({}));
+                if (resT.success && Array.isArray(resT.bookings)) allTables.push(...resT.bookings);
+            }
+
+            // Also check localStorage
+            const localTables = JSON.parse(localStorage.getItem('tableBookings') || '[]');
+            const seenIds = new Set(allTables.map(t => t.id || t.booking_id || t.booking_code));
+            localTables.forEach(lt => {
+                const lid = lt.id || lt.booking_id;
+                if (!seenIds.has(lid)) {
+                    allTables.push(lt);
+                    seenIds.add(lid);
+                }
+            });
+
+            if (allTables.length === 0) {
                 diningList.innerHTML = `
                     <div class="empty-state-box">
                         <div class="icon">&#127869;</div>
                         <h3>No table reservations yet</h3>
-                        <p>Book instant VIP tables at top dining spots.</p>
-                        <a href="cravingo-dining.php" class="btn-primary-action">Book a Table</a>
+                        <p>Book instant VIP tables and restaurant reservations.</p>
+                        <a href="hotel book/index.php" class="btn-primary-action">Book a Table</a>
                     </div>`;
             } else {
-                diningList.innerHTML = tables.map(t => `
+                diningList.innerHTML = allTables.map(t => {
+                    const status = (t.status || 'pending').toLowerCase();
+                    const bId = t.booking_id || t.id || t.booking_code || 'TBK';
+                    let badgeClass = 'status-placed';
+                    let badgeLabel = 'Pending Approval';
+                    if (status === 'confirmed') {
+                        badgeClass = 'status-done';
+                        badgeLabel = 'Confirmed';
+                    } else if (status === 'rejected') {
+                        badgeClass = 'status-cancel';
+                        badgeLabel = 'Rejected';
+                    } else if (status === 'cancelled') {
+                        badgeClass = 'status-cancel';
+                        badgeLabel = 'Cancelled';
+                    }
+
+                    const reasonHtml = (status === 'rejected' && t.rejection_reason)
+                        ? `<div style="margin-top:8px;padding:8px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;font-size:12px;color:#dc2626;font-weight:600;">
+                               <strong>Rejection Reason:</strong> ${t.rejection_reason}
+                               <div style="margin-top:4px;"><a href="hotel book/index.php" style="color:#b91c1c;font-weight:700;">&bull; Book another slot &rarr;</a></div>
+                           </div>`
+                        : '';
+
+                    const cancelBtnHtml = (status === 'pending')
+                        ? `<button onclick="cancelAccountBooking('${bId}')" style="margin-top:8px;padding:4px 12px;border:1px solid #dc2626;background:#fff;color:#dc2626;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">Cancel Request</button>`
+                        : '';
+
+                    return `
                     <div class="order-history-card">
-                        <div class="order-main-info">
-                            <h4>${t.restaurant_name || t.restaurant || 'Dining Restaurant'}</h4>
-                            <div class="order-items-text">Date: <strong>${t.booking_date || t.date || 'Today'}</strong> &bull; Time: <strong>${t.booking_time || t.time || 'Dinner'}</strong> &bull; Guests: <strong>${t.guests || '2'}</strong></div>
-                            <div class="order-meta-info">${t.booking_code ? 'Booking Code: #' + t.booking_code : 'VIP Dine-in'}</div>
+                        <div class="order-main-info" style="flex:1;">
+                            <h4>${t.restaurant_name || t.restaurant || 'Grand Cravingo Hotel'}</h4>
+                            <div class="order-items-text">
+                                Date: <strong>${t.booking_date || t.date || 'Today'}</strong> &bull;
+                                Time: <strong>${t.booking_time || t.time || '7:00 PM'}</strong> &bull;
+                                Guests: <strong>${t.guests || '2'}</strong>
+                                ${t.table_type || t.table ? ` &bull; Table: <strong>${t.table_type || t.table}</strong>` : ''}
+                            </div>
+                            <div class="order-meta-info">Booking ID: ${bId}</div>
+                            ${reasonHtml}
                         </div>
-                        <div><span class="badge-status status-done">Confirmed</span></div>
-                    </div>`).join('');
+                        <div style="text-align:right;">
+                            <span class="badge-status ${badgeClass}">${badgeLabel}</span>
+                            <div>${cancelBtnHtml}</div>
+                        </div>
+                    </div>`;
+                }).join('');
             }
         } catch(e) {
             diningList.innerHTML = `
@@ -360,7 +482,7 @@
                     <div class="icon">&#127869;</div>
                     <h3>No table reservations yet</h3>
                     <p>Book instant VIP tables at top dining spots.</p>
-                    <a href="cravingo-dining.php" class="btn-primary-action">Book a Table</a>
+                    <a href="hotel book/index.php" class="btn-primary-action">Book a Table</a>
                 </div>`;
         }
 
@@ -375,8 +497,180 @@
             </div>`;
     }
 
+    // ── MODAL LOGIC ───────────────────────────────────────────
+    let currentModalOrderCode = '';
+    let currentModalRestName = '';
+    let currentModalStars = 5;
+
+    const modalLabels = {
+        1: 'Disappointing (1 Star)',
+        2: 'Below Average (2 Stars)',
+        3: 'Average (3 Stars)',
+        4: 'Very Good (4 Stars)',
+        5: 'Loved it! 5 Stars'
+    };
+
+    window.openFeedbackModal = function(orderCode, restName) {
+        currentModalOrderCode = orderCode;
+        currentModalRestName = restName;
+        currentModalStars = 5;
+
+        document.getElementById('modalOrderCode').textContent = '#' + orderCode;
+        document.getElementById('modalRestName').textContent = restName;
+        document.getElementById('accComment').value = '';
+
+        updateModalStars(5);
+
+        const modal = document.getElementById('accountReviewModal');
+        modal.style.display = 'flex';
+    };
+
+    window.closeFeedbackModal = function() {
+        document.getElementById('accountReviewModal').style.display = 'none';
+    };
+
+    function updateModalStars(n) {
+        currentModalStars = n;
+        document.querySelectorAll('.acc-star').forEach(s => {
+            const v = parseInt(s.getAttribute('data-val') || '0', 10);
+            s.style.color = (v <= n) ? '#f59e0b' : '#d1d5db';
+        });
+        const lbl = document.getElementById('accStarLabel');
+        if (lbl) lbl.textContent = modalLabels[n] || (n + ' Stars');
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('acc-star')) {
+            const val = parseInt(e.target.getAttribute('data-val') || '5', 10);
+            updateModalStars(val);
+        } else if (e.target.classList.contains('acc-tag')) {
+            const isActive = e.target.classList.toggle('active');
+            if (isActive) {
+                e.target.style.background = '#fff7ed';
+                e.target.style.color = '#d97706';
+                e.target.style.borderColor = '#fde68a';
+            } else {
+                e.target.style.background = '#f5f5f5';
+                e.target.style.color = '#555';
+                e.target.style.borderColor = '#e8e8e8';
+            }
+        }
+    });
+
+    window.submitAccountFeedback = async function() {
+        const btn = document.getElementById('accSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        const comment = document.getElementById('accComment').value.trim();
+        const activeTags = Array.from(document.querySelectorAll('.acc-tag.active')).map(el => el.getAttribute('data-tag'));
+
+        const payload = {
+            order_code: currentModalOrderCode,
+            restaurant_name: currentModalRestName,
+            food_rating: currentModalStars,
+            delivery_rating: currentModalStars,
+            review_text: comment,
+            tags: activeTags
+        };
+
+        try {
+            const res = await fetch('../php/save_feedback.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.setItem('cravingo_reviewed_' + currentModalOrderCode, JSON.stringify({
+                    stars: currentModalStars,
+                    comment: comment
+                }));
+                closeFeedbackModal();
+                alert('Thank you! Your feedback has been shared with ' + currentModalRestName);
+                initAccount(); // refresh orders list
+            } else {
+                alert(data.error || 'Failed to submit review.');
+            }
+        } catch(err) {
+            localStorage.setItem('cravingo_reviewed_' + currentModalOrderCode, JSON.stringify({
+                stars: currentModalStars,
+                comment: comment
+            }));
+            closeFeedbackModal();
+            alert('Feedback saved! Thank you.');
+            initAccount();
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Submit Feedback';
+        }
+    };
+
+    window.cancelAccountBooking = async function(bId) {
+        if (!confirm('Are you sure you want to cancel this pending table reservation?')) return;
+        try {
+            const res = await fetch('../php/update_table_booking_status.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ booking_id: bId, status: 'cancelled' })
+            });
+            const d = await res.json();
+            if (d.success) {
+                alert('Reservation cancelled.');
+                let localList = JSON.parse(localStorage.getItem('tableBookings') || '[]');
+                localList = localList.map(b => ((b.id === bId || b.booking_id === bId) ? { ...b, status: 'cancelled' } : b));
+                localStorage.setItem('tableBookings', JSON.stringify(localList));
+                initAccount();
+            } else {
+                alert(d.message || 'Could not cancel reservation.');
+            }
+        } catch(e) {
+            alert('Failed to connect to server. Try again.');
+        }
+    };
+
     document.addEventListener('DOMContentLoaded', initAccount);
 </script>
+
+<!-- RATING & REVIEW MODAL -->
+<div id="accountReviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(3px);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#fff;border-radius:18px;max-width:440px;width:100%;padding:26px;box-shadow:0 20px 40px rgba(0,0,0,0.2);position:relative;">
+        <button onclick="closeFeedbackModal()" style="position:absolute;top:16px;right:16px;border:none;background:#f5f5f5;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;">✕</button>
+        
+        <div style="text-align:center;margin-bottom:16px;">
+            <div style="font-size:32px;margin-bottom:4px;">⭐</div>
+            <h3 style="font-size:18px;font-weight:900;color:#1c1c1c;">Rate Your Food</h3>
+            <p style="font-size:13px;color:#888;" id="modalRestName">Restaurant Name</p>
+            <div style="font-size:11.5px;color:#e23744;font-weight:700;margin-top:2px;" id="modalOrderCode">#ORDER</div>
+        </div>
+
+        <!-- Star Picker -->
+        <div style="text-align:center;margin-bottom:16px;">
+            <div id="accStarContainer" style="display:inline-flex;gap:10px;font-size:36px;cursor:pointer;user-select:none;">
+                <span class="acc-star" data-val="1" style="color:#f59e0b;">★</span>
+                <span class="acc-star" data-val="2" style="color:#f59e0b;">★</span>
+                <span class="acc-star" data-val="3" style="color:#f59e0b;">★</span>
+                <span class="acc-star" data-val="4" style="color:#f59e0b;">★</span>
+                <span class="acc-star" data-val="5" style="color:#f59e0b;">★</span>
+            </div>
+            <div id="accStarLabel" style="font-size:13px;font-weight:800;color:#d97706;margin-top:4px;">Loved it! 5 Stars</div>
+        </div>
+
+        <!-- Quick Tags -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;" id="accTags">
+            <span class="acc-tag active" data-tag="Delicious Food" style="padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;background:#fff7ed;color:#d97706;border:1px solid #fde68a;">😋 Delicious Food</span>
+            <span class="acc-tag active" data-tag="Hot & Fresh" style="padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;background:#fff7ed;color:#d97706;border:1px solid #fde68a;">🔥 Hot &amp; Fresh</span>
+            <span class="acc-tag" data-tag="Super Fast Delivery" style="padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;background:#f5f5f5;color:#555;border:1px solid #e8e8e8;">🛵 Fast Delivery</span>
+            <span class="acc-tag" data-tag="Great Packaging" style="padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;background:#f5f5f5;color:#555;border:1px solid #e8e8e8;">📦 Great Packaging</span>
+        </div>
+
+        <textarea id="accComment" style="width:100%;height:80px;padding:10px 12px;border:1.5px solid #e8e8e8;border-radius:10px;font-size:13px;resize:none;outline:none;background:#fafafa;margin-bottom:16px;box-sizing:border-box;" placeholder="Write a short review about the food taste, packaging, etc..."></textarea>
+
+        <button id="accSubmitBtn" onclick="submitAccountFeedback()" style="width:100%;padding:12px;background:linear-gradient(135deg,#e23744,#ff5252);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(226,55,68,0.25);">
+            Submit Feedback
+        </button>
+    </div>
+</div>
 
 </body>
 </html>

@@ -35,6 +35,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
   <nav class="sidebar-nav">
     <a href="dashboard.php"   class="nav-link"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></a>
     <a href="orders.php"      class="nav-link active"><span class="nav-icon">🛵</span><span class="nav-text">Live Orders</span></a>
+    <a href="bookings.php"    class="nav-link"><span class="nav-icon">🪑</span><span class="nav-text">Table Bookings</span></a>
     <a href="users.php"       class="nav-link"><span class="nav-icon">👥</span><span class="nav-text">Customer CRM</span></a>
     <a href="restaurants.php" class="nav-link"><span class="nav-icon">🍴</span><span class="nav-text">Restaurants</span></a>
     <a href="riders.php"      class="nav-link"><span class="nav-icon">🏍️</span><span class="nav-text">Rider Fleet</span></a>
@@ -79,9 +80,11 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
     <select class="filter-select" id="statusFilter" onchange="loadOrders()">
       <option value="">All Statuses</option>
       <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
       <option value="preparing">Preparing</option>
-      <option value="hotel_accepted">Hotel Accepted</option>
       <option value="ready">Ready</option>
+      <option value="rider_accepted">Rider Assigned</option>
+      <option value="picked_up">Out for Delivery</option>
       <option value="delivered">Delivered</option>
       <option value="cancelled">Cancelled</option>
     </select>
@@ -142,7 +145,7 @@ function loadOrders() {
         return `
           <tr>
             <td style="color:#64748B;font-size:13px;">${i + 1}</td>
-            <td><strong>${o.order_code || '#—'}</strong></td>
+            <td><strong>${o.order_code || '—'}</strong></td>
             <td>
               <div>${o.customer_name || '—'}</div>
               <div style="font-size:12px;color:#64748B;">${o.customer_phone || ''}</div>
@@ -154,7 +157,7 @@ function loadOrders() {
             <td style="font-size:13px;color:#64748B;">${time}</td>
             <td>
               ${status !== 'delivered' && status !== 'cancelled'
-                ? `<button class="btn-outline btn-sm" onclick="markDelivered(${o.id})">Mark Delivered</button>`
+                ? `<button class="btn-outline btn-sm" onclick="markDelivered('${o.order_code || o.id}')">Mark Delivered</button>`
                 : `<span style="color:#16A34A;font-size:13px;font-weight:700;">✓ Done</span>`
               }
             </td>

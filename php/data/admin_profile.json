@@ -1,0 +1,8 @@
+{
+    "username": "admin",
+    "name": "Super Admin",
+    "email": "admin@cravingo.com",
+    "role": "Administrator",
+    "avatar": "../images/admin_avatar.jpeg",
+    "updated_at": "2026-10-31T11:58:32+01:00"
+}

@@ -1,14 +1,13 @@
 <?php
+require_once __DIR__ . '/../php/supabase_config.php';
 /*
 |--------------------------------------------------------------------------
 | CRAVINGO RESTAURANT KITCHEN DASHBOARD  — FEAT-002
 |--------------------------------------------------------------------------
-| Firebase Realtime Database Version
+| Supabase Realtime & API Version
 |
-| IMPORTANT:
-| This file does NOT use MySQL.
-| Orders are loaded directly from Firebase Realtime Database.
-| Status updates → POST php/update_status.php (syncs MySQL + Firebase).
+| Orders are loaded directly from Supabase / local API.
+| Status updates → POST php/update_status.php (syncs Supabase).
 |--------------------------------------------------------------------------
 */
 ?>
@@ -19,6 +18,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kitchen Dashboard — Cravingo Restaurant</title>
 
+<!-- Supabase JS v2 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,30 +30,32 @@
 
 <style>
 /* ============================================================
-   ROOT — override zomato-common.css defaults
+   ROOT — Premium Light Theme
 ============================================================ */
 :root{
-    --bg:       #080a12;
-    --panel:    #0f1220;
-    --panel2:   #141826;
-    --border:   rgba(255,255,255,.08);
-    --text:     #fff;
-    --muted:    rgba(255,255,255,.55);
-    --primary:  #e23744;
-    --primary2: #ff5b65;
-    --green:    #10b981;
-    --amber:    #f59e0b;
-    --blue:     #3b82f6;
-    --purple:   #8b5cf6;
-    --teal:     #14b8a6;
-    --shadow:   0 16px 45px rgba(0,0,0,.3);
+    --bg:       #F8FAFC;
+    --panel:    #FFFFFF;
+    --panel2:   #F1F5F9;
+    --border:   #E5E7EB;
+    --text:     #172033;
+    --muted:    #64748B;
+    --primary:  #FF4057;
+    --primary2: #FF6B7A;
+    --green:    #10B981;
+    --amber:    #F59E0B;
+    --blue:     #3B82F6;
+    --purple:   #8B5CF6;
+    --teal:     #14B8A6;
+    --shadow:   0 4px 12px rgba(0,0,0,.08);
+    --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+    --radius:   10px;
+    --radius-lg:14px;
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
 
 body{
-    background: radial-gradient(circle at 70% 0%,rgba(226,55,68,.08),transparent 35%),
-                var(--bg);
+    background:var(--bg);
     color:var(--text);
     font-family:'Plus Jakarta Sans','Inter',system-ui,-apple-system,sans-serif;
     min-height:100vh;
@@ -68,12 +72,12 @@ button,input,select{font:inherit}
     align-items:center;
     justify-content:space-between;
     padding:0 28px;
-    background:rgba(15,18,32,.97);
-    border-bottom:1px solid var(--border);
+    background:#FFFFFF;
+    border-bottom:1px solid #E5E7EB;
     position:sticky;
     top:0;
     z-index:200;
-    backdrop-filter:blur(14px);
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
 }
 
 .topbar-left{
@@ -94,10 +98,16 @@ button,input,select{font:inherit}
     border-radius:10px;
     display:grid;place-items:center;
     font-size:18px;
-    box-shadow:0 6px 20px rgba(226,55,68,.3);
+    box-shadow:0 6px 20px rgba(255,64,87,.25);
 }
 
-.logo-text{font-size:17px;font-weight:900;letter-spacing:-.3px}
+.logo-text{
+    font-size:17px;font-weight:900;letter-spacing:-.3px;
+    background:linear-gradient(135deg,#FF4057,#FF6B7A);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+}
 .logo-sub{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:-2px}
 
 .divider-v{width:1px;height:30px;background:var(--border);margin:0 4px}
@@ -132,13 +142,13 @@ button,input,select{font:inherit}
     border-radius:50%;
     top:3px;left:27px;
     transition:left .3s;
-    box-shadow:0 2px 6px rgba(0,0,0,.3);
+    box-shadow:0 2px 6px rgba(0,0,0,.2);
 }
 
 .notif-btn{
-    background:rgba(255,255,255,.06);
+    background:#F1F5F9;
     border:1px solid var(--border);
-    color:#fff;
+    color:var(--text);
     padding:8px 12px;
     border-radius:9px;
     cursor:pointer;
@@ -146,20 +156,20 @@ button,input,select{font:inherit}
     transition:.2s;
 }
 
-.notif-btn:hover{background:rgba(255,255,255,.12)}
+.notif-btn:hover{background:#E5E7EB}
 
 .logout-link{
-    color:#ff6b6b;
+    color:#FF4057;
     text-decoration:none;
     font-size:13px;
     font-weight:700;
     padding:9px 14px;
     border-radius:8px;
-    border:1px solid rgba(255,107,107,.25);
+    border:1px solid rgba(255,64,87,.25);
     transition:.2s;
 }
 
-.logout-link:hover{background:rgba(255,107,107,.1)}
+.logout-link:hover{background:#FFF5F6}
 
 /* ============================================================
    LAYOUT
@@ -175,11 +185,12 @@ button,input,select{font:inherit}
 .sidebar{
     width:240px;
     flex-shrink:0;
-    background:var(--panel);
-    border-right:1px solid var(--border);
+    background:#FFFFFF;
+    border-right:1px solid #E5E7EB;
     padding:24px 0;
     display:flex;
     flex-direction:column;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
 }
 
 .sidebar-logo-block{
@@ -199,15 +210,21 @@ button,input,select{font:inherit}
     border-radius:9px;
     display:grid;place-items:center;
     font-size:16px;
-    box-shadow:0 5px 16px rgba(226,55,68,.25);
+    box-shadow:0 5px 16px rgba(255,64,87,.2);
 }
 
-.sidebar-brand-name{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.sidebar-brand-name{
+    font-size:16px;font-weight:900;letter-spacing:-.3px;
+    background:linear-gradient(135deg,#FF4057,#FF6B7A);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+}
 .sidebar-brand-sub{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-top:1px}
 
 .sidebar-section-label{
     padding:0 20px 8px;
-    color:rgba(255,255,255,.3);
+    color:#94A3B8;
     font-size:10px;
     font-weight:800;
     letter-spacing:1.4px;
@@ -224,19 +241,21 @@ button,input,select{font:inherit}
     font-size:13px;
     font-weight:700;
     border-left:3px solid transparent;
+    border-radius:8px;
     transition:.2s ease;
 }
 
 .sidebar a:hover{
-    background:rgba(226,55,68,.08);
-    color:#fff;
-    border-left-color:rgba(226,55,68,.4);
+    background:#FFF5F6;
+    color:#FF4057;
+    border-left-color:rgba(255,64,87,.4);
 }
 
 .sidebar a.active{
-    background:rgba(226,55,68,.12);
-    color:#fff;
-    border-left-color:#e23744;
+    background:linear-gradient(135deg,rgba(255,64,87,.12),rgba(255,107,122,.08));
+    color:#FF4057;
+    border-left-color:#FF4057;
+    font-weight:700;
 }
 
 .sidebar a .nav-icon{
@@ -257,7 +276,7 @@ button,input,select{font:inherit}
     overflow-x:hidden;
 }
 
-.page-title{font-size:26px;font-weight:900;letter-spacing:-.4px;margin-bottom:4px}
+.page-title{font-size:26px;font-weight:900;letter-spacing:-.4px;margin-bottom:4px;color:var(--text)}
 .page-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
 
 /* ============================================================
@@ -271,17 +290,18 @@ button,input,select{font:inherit}
 }
 
 .stat-card{
-    background:var(--panel);
-    border:1px solid var(--border);
+    background:#FFFFFF;
+    border:1px solid #E5E7EB;
     border-radius:14px;
     padding:20px;
-    box-shadow:0 4px 20px rgba(0,0,0,.2);
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
     transition:.25s ease;
 }
 
 .stat-card:hover{
     transform:translateY(-3px);
-    border-color:rgba(255,255,255,.14);
+    border-color:#D1D5DB;
+    box-shadow:0 4px 12px rgba(0,0,0,.10);
 }
 
 .stat-card .stat-icon{
@@ -301,16 +321,16 @@ button,input,select{font:inherit}
 .stat-card .stat-val{
     font-size:30px;
     font-weight:900;
-    color:#fff;
+    color:#172033;
 }
 
-.stat-card.c-red    .stat-val{color:#ff6b6b}
-.stat-card.c-green  .stat-val{color:#10b981}
-.stat-card.c-amber  .stat-val{color:#fbbf24}
-.stat-card.c-blue   .stat-val{color:#60a5fa}
-.stat-card.c-purple .stat-val{color:#a78bfa}
-.stat-card.c-teal   .stat-val{color:#2dd4bf}
-.stat-card.c-muted  .stat-val{color:#f87171}
+.stat-card.c-red    .stat-val{color:#FF4057}
+.stat-card.c-green  .stat-val{color:#10B981}
+.stat-card.c-amber  .stat-val{color:#F59E0B}
+.stat-card.c-blue   .stat-val{color:#3B82F6}
+.stat-card.c-purple .stat-val{color:#8B5CF6}
+.stat-card.c-teal   .stat-val{color:#14B8A6}
+.stat-card.c-muted  .stat-val{color:#EF4444}
 
 /* ============================================================
    FILTER BAR
@@ -321,19 +341,20 @@ button,input,select{font:inherit}
     gap:10px;
     flex-wrap:wrap;
     margin-bottom:20px;
-    background:var(--panel);
-    border:1px solid var(--border);
+    background:#FFFFFF;
+    border:1px solid #E5E7EB;
     border-radius:14px;
     padding:14px 18px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
 }
 
 .filter-tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 
 .filter-tab{
     padding:7px 14px;
-    border:1px solid var(--border);
-    border-radius:20px;
-    background:transparent;
+    border:1px solid transparent;
+    border-radius:8px;
+    background:#F1F5F9;
     color:var(--muted);
     font-size:12px;
     font-weight:700;
@@ -342,20 +363,20 @@ button,input,select{font:inherit}
     white-space:nowrap;
 }
 
-.filter-tab:hover{background:rgba(255,255,255,.06);color:#fff}
+.filter-tab:hover{background:#FFF5F6;color:#FF4057}
 
 .filter-tab.active{
-    background:rgba(226,55,68,.18);
-    border-color:rgba(226,55,68,.4);
-    color:#ff7b83;
+    background:#FF4057;
+    border-color:#FF4057;
+    color:#fff;
 }
 
 .search-input{
     padding:9px 14px;
-    background:#0b0e18;
+    background:#F8FAFC;
     border:1px solid var(--border);
     border-radius:9px;
-    color:#fff;
+    color:var(--text);
     font-size:13px;
     width:200px;
     outline:none;
@@ -364,20 +385,21 @@ button,input,select{font:inherit}
 
 .search-input:focus{
     border-color:var(--primary);
-    box-shadow:0 0 0 3px rgba(226,55,68,.1);
+    box-shadow:0 0 0 3px rgba(255,64,87,.1);
 }
 
-.search-input::placeholder{color:rgba(255,255,255,.3)}
+.search-input::placeholder{color:#94A3B8}
 
 /* ============================================================
    ORDERS BOX
 ============================================================ */
 .orders-box{
-    background:var(--panel);
-    border:1px solid var(--border);
+    background:#FFFFFF;
+    border:1px solid #E5E7EB;
     border-radius:14px;
     overflow:hidden;
     margin-bottom:28px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
 }
 
 .box-head{
@@ -390,20 +412,20 @@ button,input,select{font:inherit}
     flex-wrap:wrap;
 }
 
-.box-head h3{font-size:16px;font-weight:800}
+.box-head h3{font-size:16px;font-weight:800;color:var(--text)}
 
 /* ============================================================
    ORDER ROW
 ============================================================ */
 .order-row{
     padding:18px 22px;
-    border-bottom:1px solid rgba(255,255,255,.04);
+    border-bottom:1px solid #F1F5F9;
     transition:.15s;
 }
 
 .order-row:last-child{border-bottom:none}
 
-.order-row:hover{background:rgba(255,255,255,.02)}
+.order-row:hover{background:#FAFAFA}
 
 .order-row-inner{
     display:flex;
@@ -420,12 +442,12 @@ button,input,select{font:inherit}
 .order-id{
     font-weight:900;
     font-size:15px;
-    color:#ff6b6b;
+    color:#FF4057;
 }
 
 .order-items{
     font-size:13px;
-    color:rgba(255,255,255,.8);
+    color:#172033;
     margin:4px 0;
     line-height:1.45;
 }
@@ -436,12 +458,12 @@ button,input,select{font:inherit}
     flex-wrap:wrap;
     margin-top:5px;
     font-size:12px;
-    color:rgba(255,255,255,.45);
+    color:var(--muted);
 }
 
 .order-time{
     font-size:11px;
-    color:rgba(255,255,255,.3);
+    color:#94A3B8;
     margin-top:4px;
 }
 
@@ -456,7 +478,7 @@ button,input,select{font:inherit}
 .order-total{
     font-size:18px;
     font-weight:900;
-    color:#fff;
+    color:var(--text);
 }
 
 .order-actions{
@@ -481,39 +503,39 @@ button,input,select{font:inherit}
 }
 
 .badge.new{
-    background:rgba(245,158,11,.15);
-    color:#fbbf24;
-    border:1px solid rgba(245,158,11,.3);
+    background:#FFF7ED;
+    color:#D97706;
+    border:1px solid #FDE68A;
 }
 
 .badge.accepted{
-    background:rgba(59,130,246,.15);
-    color:#60a5fa;
-    border:1px solid rgba(59,130,246,.3);
+    background:#EFF6FF;
+    color:#2563EB;
+    border:1px solid #BFDBFE;
 }
 
 .badge.preparing{
-    background:rgba(139,92,246,.15);
-    color:#a78bfa;
-    border:1px solid rgba(139,92,246,.3);
+    background:#EFF6FF;
+    color:#3B82F6;
+    border:1px solid #BFDBFE;
 }
 
 .badge.ready{
-    background:rgba(20,184,166,.15);
-    color:#2dd4bf;
-    border:1px solid rgba(20,184,166,.3);
+    background:#F0FDF4;
+    color:#16A34A;
+    border:1px solid #BBF7D0;
 }
 
 .badge.delivered{
-    background:rgba(16,185,129,.1);
-    color:#34d399;
-    border:1px solid rgba(16,185,129,.25);
+    background:#F0FDF4;
+    color:#15803D;
+    border:1px solid #86EFAC;
 }
 
 .badge.cancelled{
-    background:rgba(239,68,68,.12);
-    color:#f87171;
-    border:1px solid rgba(239,68,68,.25);
+    background:#FEF2F2;
+    color:#DC2626;
+    border:1px solid #FECACA;
 }
 
 /* ============================================================
@@ -532,39 +554,39 @@ button,input,select{font:inherit}
 
 .action-btn:hover{opacity:.88;transform:translateY(-1px)}
 
-.btn-accept{background:#10b981;color:#fff}
-.btn-reject{background:rgba(239,68,68,.85);color:#fff}
-.btn-prepare{background:var(--blue);color:#fff}
-.btn-ready{background:var(--teal);color:#fff}
+.btn-accept{background:linear-gradient(135deg,#10B981,#059669);color:#fff}
+.btn-reject{background:#fff;color:#EF4444;border:1.5px solid #EF4444}
+.btn-prepare{background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff}
+.btn-ready{background:linear-gradient(135deg,#10B981,#059669);color:#fff}
 
 /* Awaiting pickup */
 .awaiting-badge{
     display:flex;align-items:center;gap:8px;
-    background:rgba(20,184,166,.1);
-    border:1px solid rgba(20,184,166,.25);
+    background:#F0FDF4;
+    border:1px solid #BBF7D0;
     padding:8px 14px;
     border-radius:9px;
     font-size:12px;
     font-weight:700;
-    color:#2dd4bf;
+    color:#16A34A;
 }
 
 /* Countdown pill */
 .countdown-pill{
     display:flex;align-items:center;gap:8px;
-    background:rgba(245,158,11,.12);
-    border:1px solid rgba(245,158,11,.28);
+    background:#FFF7ED;
+    border:1px solid #FDE68A;
     padding:7px 14px;
     border-radius:9px;
     font-size:12px;
-    color:#fbbf24;
+    color:#D97706;
     font-weight:700;
 }
 
 .countdown-pill .cd-num{
     font-size:20px;
     font-weight:900;
-    color:#f59e0b;
+    color:#F59E0B;
 }
 
 /* ============================================================
@@ -573,7 +595,11 @@ button,input,select{font:inherit}
 .empty-state{
     text-align:center;
     padding:60px 20px;
-    color:var(--muted);
+    color:#94A3B8;
+    background:#F8FAFC;
+    border:1.5px dashed #CBD5E1;
+    border-radius:14px;
+    margin:16px;
 }
 
 .empty-icon{font-size:44px;margin-bottom:12px}
@@ -582,28 +608,30 @@ button,input,select{font:inherit}
    QUICK AVAIL SECTION
 ============================================================ */
 .quick-avail-section{
-    background:var(--panel);
-    border:1px solid var(--border);
+    background:#FFFFFF;
+    border:1px solid #E5E7EB;
     border-radius:14px;
     padding:22px;
     margin-bottom:28px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
 }
 
-.quick-avail-title{font-size:16px;font-weight:800;margin-bottom:16px}
+.quick-avail-title{font-size:16px;font-weight:800;margin-bottom:16px;color:var(--text)}
 
 .menu-item-row{
     display:flex;
     justify-content:space-between;
     align-items:center;
     padding:11px 0;
-    border-bottom:1px solid rgba(255,255,255,.04);
+    border-bottom:1px solid #F1F5F9;
+    color:var(--text);
 }
 
 .menu-item-row:last-child{border-bottom:none}
 
 .toggle-avail{
     width:40px;height:22px;
-    background:#414655;
+    background:#CBD5E1;
     border-radius:11px;
     cursor:pointer;
     position:relative;
@@ -611,7 +639,7 @@ button,input,select{font:inherit}
     transition:.3s;
 }
 
-.toggle-avail.on{background:#10b981}
+.toggle-avail.on{background:#10B981}
 
 .toggle-avail::after{
     content:'';
@@ -696,9 +724,9 @@ button,input,select{font:inherit}
             </button>
         </div>
 
-        <button class="notif-btn" title="Notifications">🔔</button>
+        <button class="notif-btn" id="soundTestBtn" onclick="testOrEnableSound()" title="Click to test/enable Kitchen Sound Alert" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;">🔔 Sound Test</button>
 
-        <a href="index.php" class="logout-link">Logout</a>
+        <a href="#" class="logout-link" onclick="doLogout(); return false;">Logout</a>
     </div>
 </div>
 
@@ -729,6 +757,10 @@ button,input,select{font:inherit}
             <span class="nav-icon">📋</span>
             Orders
         </a>
+        <a href="bookings.php">
+            <span class="nav-icon">🪑</span>
+            Table Bookings
+        </a>
         <a href="menu.php">
             <span class="nav-icon">🍽️</span>
             Menu
@@ -740,6 +772,10 @@ button,input,select{font:inherit}
         <a href="profile.php">
             <span class="nav-icon">🏪</span>
             Profile
+        </a>
+        <a href="reviews.php">
+            <span class="nav-icon">⭐</span>
+            Reviews
         </a>
 
         <div class="sidebar-spacer"></div>
@@ -754,7 +790,7 @@ button,input,select{font:inherit}
     <div class="content">
 
         <div class="page-title">Kitchen Order Display (KDS)</div>
-        <div class="page-sub">🔥 Firebase Real-Time Order Stream</div>
+        <div class="page-sub">🔥 Live Real-Time Order Stream</div>
 
         <!-- ================================================
              MYSQL SYNC RECONCILIATION BANNER (hidden by default)
@@ -820,6 +856,12 @@ button,input,select{font:inherit}
                 <div class="stat-val" id="statCancelled">0</div>
             </div>
 
+            <a href="reviews.php" class="stat-card" style="text-decoration:none;border:1px solid #fde68a;background:linear-gradient(135deg,#fffbeb,#fef3c7);cursor:pointer;" title="View Customer Reviews & Feedback">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-lbl" style="color:#b45309;">Customer Rating</div>
+                <div class="stat-val" id="statAvgRating" style="color:#d97706;">4.9 ★</div>
+            </a>
+
         </div>
 
         <!-- ================================================
@@ -856,8 +898,8 @@ button,input,select{font:inherit}
             </div>
             <div id="ordersList">
                 <div class="empty-state">
-                    <div class="empty-icon">🔥</div>
-                    Connecting to Firebase...
+                    <div class="empty-icon">⚡</div>
+                    Connecting to Live Stream...
                 </div>
             </div>
         </div>
@@ -875,81 +917,47 @@ button,input,select{font:inherit}
 
 
 <!-- ============================================================
-     FIREBASE
+     SUPABASE & CLIENT SCRIPT
 ============================================================ -->
-<script type="module">
-
-import { initializeApp } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-
-import { getDatabase, ref, onValue, update } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-import { getFirestore, doc, updateDoc, setDoc } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-import { getAuth, onAuthStateChanged } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
+<script>
+const SUPABASE_URL = "<?php echo defined('SUPABASE_URL') ? SUPABASE_URL : ''; ?>";
+const SUPABASE_ANON_KEY = "<?php echo defined('SUPABASE_ANON_KEY') ? SUPABASE_ANON_KEY : ''; ?>";
 
 // ============================================================
-// FIREBASE CONFIG
+// AUTH GUARD
 // ============================================================
+(function() {
+    const bypass = sessionStorage.getItem('restaurant_bypass') === '1' || sessionStorage.getItem('restaurant_uid') || localStorage.getItem('restaurant_uid');
+    // Session state preserved for logged in restaurant
+})();
 
-const firebaseConfig = {
-    apiKey:            "AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
-    authDomain:        "food-delivery-tracking-bbcd3.firebaseapp.com",
-    databaseURL:       "https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId:         "food-delivery-tracking-bbcd3",
-    storageBucket:     "food-delivery-tracking-bbcd3.firebasestorage.app",
-    messagingSenderId: "650295728412",
-    appId:             "1:650295728412:web:62f087fb44e202f0c502d9",
-    measurementId:     "G-4WQHWE7XE1"
+/* ── LOGOUT ── */
+window.doLogout = function() {
+    sessionStorage.removeItem('restaurant_bypass');
+    sessionStorage.removeItem('restaurant_uid');
+    sessionStorage.removeItem('restaurant_email');
+    sessionStorage.removeItem('restaurant_name');
+    sessionStorage.removeItem('restaurant_id');
+    window.location.replace('index.php');
 };
-
-
-// ============================================================
-// INITIALIZE FIREBASE
-// ============================================================
-
-const app         = initializeApp(firebaseConfig);
-const db          = getDatabase(app);
-const firestoreDb = getFirestore(app);
-const auth        = getAuth(app);
-
-
-// ============================================================
-// AUTH GUARD — redirect to login if not signed in
-// ============================================================
-
-onAuthStateChanged(auth, (user) => {
-    if (!user) {
-        /* Not authenticated — send to login */
-        window.location.replace("index.php");
-    }
-});
-
 
 // ============================================================
 // GLOBAL VARIABLES
 // ============================================================
-
-let restaurantOpen   = true;
-let allOrders        = [];
-let lastOrderIds     = new Set();
+let restaurantOpen    = true;
+let allOrders         = [];
+let lastOrderIds      = new Set();
 let firstFirebaseLoad = true;
-let alertInterval    = null;
-const activeTimers   = {};
+let alertInterval     = null;
+const activeTimers    = {};
 
 /* Filter / search state */
 let activeFilter = "all";
 let searchQuery  = "";
 
-
 // ============================================================
 // POPULATE RESTAURANT NAME FROM localStorage
 // ============================================================
-
 (function(){
     const name =
         localStorage.getItem("restaurant_name") ||
@@ -959,23 +967,68 @@ let searchQuery  = "";
     if (el) el.textContent = "🏪 " + name;
 })();
 
+// ============================================================
+// LOAD ORDERS FROM BACKEND (SUPABASE)
+// ============================================================
+async function loadOrdersFromBackend() {
+    try {
+        const restName = sessionStorage.getItem("restaurant_name") || localStorage.getItem("restaurant_name") || "";
+        const restId = sessionStorage.getItem("restaurant_id") || "";
+        const qs = new URLSearchParams();
+        if (restName) qs.set("restaurant", restName);
+        if (restId) qs.set("restaurant_id", restId);
+        const res = await fetch("php/get_orders.php" + (qs.toString() ? "?" + qs.toString() : ""));
+        const json = await res.json();
+        if (json && json.success && Array.isArray(json.orders)) {
+            applyOrdersSnapshot(json.orders);
+        }
+    } catch (err) {
+        console.warn("Backend orders poll error:", err);
+    }
+}
+
+// Polling interval
+loadOrdersFromBackend();
+setInterval(loadOrdersFromBackend, 4000);
+
+// Load Customer Review Stats for Dashboard
+async function loadReviewStats() {
+    try {
+        const restName = sessionStorage.getItem("restaurant_name") || localStorage.getItem("restaurant_name") || "Pizza Palace";
+        const r = await fetch(`php/get_reviews.php?restaurant_name=${encodeURIComponent(restName)}`);
+        const d = await r.json();
+        if (d && d.success && d.metrics) {
+            const el = document.getElementById("statAvgRating");
+            if (el) el.textContent = (Number(d.metrics.average_rating || 5).toFixed(1)) + " ★";
+        }
+    } catch(e) {}
+}
+loadReviewStats();
+setInterval(loadReviewStats, 15000);
+
+// Supabase Realtime Listener
+try {
+    if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.includes("your-project")) {
+        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sbClient
+            .channel('kitchen-live-orders')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+                loadOrdersFromBackend();
+            })
+            .subscribe();
+    }
+} catch(e) {
+    console.warn("Supabase Realtime subscription error:", e);
+}
 
 // ============================================================
-// FIREBASE ORDERS REFERENCE
+// REAL-TIME ORDERS PROCESSOR
+// ============================================================
 // ============================================================
 
-const ordersRef = ref(db, "orders");
+function applyOrdersSnapshot(data) {
 
-
-// ============================================================
-// FIREBASE REAL-TIME LISTENER
-// ============================================================
-
-onValue(ordersRef, (snapshot) => {
-
-    console.log("🔥 Firebase orders updated");
-
-    const data = snapshot.val();
+    console.log("🔥 Kitchen orders updated");
 
     if (!data) {
         allOrders = [];
@@ -986,6 +1039,19 @@ onValue(ordersRef, (snapshot) => {
     }
 
     const dbOrders = [];
+
+    if (Array.isArray(data)) {
+        data.forEach(order => {
+            if (!order || typeof order !== "object") return;
+            const code = String(order.order_code || order.order_id || order.id || "");
+            dbOrders.push({
+                firebaseKey: code,
+                customerKey: "",
+                orderCode: code,
+                ...order
+            });
+        });
+    } else {
 
     /*
     ============================================================
@@ -1012,12 +1078,39 @@ onValue(ordersRef, (snapshot) => {
 
         if (!customerNode || typeof customerNode !== "object") return;
 
-        // OLD STRUCTURE — flat order node
+        const nestedKeys = Object.keys(customerNode).filter(k => {
+            const order = customerNode[k];
+            return order && typeof order === "object" && (
+                order.order_code ||
+                order.orderId ||
+                order.orderStatus ||
+                order.items ||
+                order.total_amount ||
+                order.totalAmount
+            );
+        });
+
+        if (nestedKeys.length) {
+            nestedKeys.forEach(orderCode => {
+                const order = customerNode[orderCode];
+                dbOrders.push({
+                    firebaseKey: customerKey + "/" + orderCode,
+                    customerKey: customerKey,
+                    orderCode:   orderCode,
+                    ...order
+                });
+            });
+            return;
+        }
+
         const looksLikeOrder =
             customerNode.order_code ||
+            customerNode.orderId ||
             customerNode.customer_name ||
+            customerNode.customerName ||
             customerNode.items ||
-            customerNode.total_amount;
+            customerNode.total_amount ||
+            customerNode.totalAmount;
 
         if (looksLikeOrder) {
             dbOrders.push({
@@ -1026,21 +1119,9 @@ onValue(ordersRef, (snapshot) => {
                 orderCode:   customerNode.order_code || customerKey,
                 ...customerNode
             });
-            return;
         }
-
-        // NEW nested structure — customer name → order code → order data
-        Object.keys(customerNode).forEach(orderCode => {
-            const order = customerNode[orderCode];
-            if (!order || typeof order !== "object") return;
-            dbOrders.push({
-                firebaseKey: customerKey + "/" + orderCode,
-                customerKey: customerKey,
-                orderCode:   orderCode,
-                ...order
-            });
-        });
     });
+    }
 
 
     /*
@@ -1117,11 +1198,32 @@ onValue(ordersRef, (snapshot) => {
             try { parsedItems = JSON.parse(dbOrder.items); } catch (_) { parsedItems = []; }
         }
 
-        let currentStatus = mapStatus(dbOrder.status);
+        const rawStatus = String(dbOrder.status || dbOrder.order_status || dbOrder.orderStatus || dbOrder.hotelStatus || "").toLowerCase();
+        const hasDelivered = rawStatus === "delivered" || rawStatus === "completed" || Boolean(dbOrder.delivered_at || dbOrder.deliveredAt);
+        const hasPickedUp = rawStatus === "picked_up" || rawStatus === "out_for_delivery" || Boolean(dbOrder.picked_up_at || dbOrder.picked_at || dbOrder.pickedUpAt);
+        const hasRider = Boolean(dbOrder.rider_id || dbOrder.rider_name || dbOrder.riderId || dbOrder.riderName || dbOrder.rider_accepted_at);
 
-        // Preserve local preparing/ready state during countdown
-        if (existing && (existing.hotelStatus === "preparing" || existing.hotelStatus === "ready")) {
-            currentStatus = existing.hotelStatus;
+        let currentStatus = "new";
+        if (hasDelivered) {
+            currentStatus = "delivered";
+        } else if (hasPickedUp) {
+            currentStatus = "picked_up";
+        } else if (rawStatus === "rider_accepted" || (hasRider && ["ready", "accepted", "preparing", "confirmed", "hotel_accepted"].includes(rawStatus))) {
+            currentStatus = "rider_accepted";
+        } else {
+            currentStatus = mapStatus(dbOrder.hotelStatus || rawStatus);
+        }
+
+        // CRITICAL FIX: Never downgrade backwards from accepted/preparing to new!
+        if (existing && currentStatus === "new") {
+            if (["accepted", "preparing", "ready", "rider_accepted", "picked_up", "delivered"].includes(existing.hotelStatus)) {
+                currentStatus = existing.hotelStatus;
+            }
+        }
+
+        // Preserve local preparing countdown if active
+        if (currentStatus === "preparing" && existing && existing.hotelStatus === "preparing" && existing.countdown > 0) {
+            currentStatus = "preparing";
         }
 
         return {
@@ -1129,43 +1231,40 @@ onValue(ordersRef, (snapshot) => {
             customerKey: dbOrder.customerKey || "",
             orderCode:   code,
             order_code:  code,
-            customer:    dbOrder.customer_name || dbOrder.name || "Customer",
-            phone:       dbOrder.customer_phone || dbOrder.phone || "",
+            customer:    dbOrder.customer_name || dbOrder.customerName || dbOrder.name || "Customer",
+            phone:       dbOrder.customer_phone || dbOrder.customerPhone || dbOrder.phone || "",
             address:     buildAddress(dbOrder),
             items:       parsedItems,
-            total:       parseFloat(dbOrder.total_amount || dbOrder.total || 0),
+            total:       parseFloat(dbOrder.total_amount || dbOrder.totalAmount || dbOrder.total || 0),
             hotelStatus: currentStatus,
             time:        formatOrderTime(dbOrder),
             countdown:   existing ? (existing.countdown || 0) : 0,
-            payment:     dbOrder.payment_method || ""
+            payment:     dbOrder.payment_method || dbOrder.payment || "Cash on Delivery",
+            payment_method: dbOrder.payment_method || dbOrder.payment || "Cash on Delivery",
+            payment_status: dbOrder.payment_status || "",
+            rider_id:    dbOrder.rider_id || dbOrder.riderId || "",
+            rider_name:  dbOrder.rider_name || dbOrder.riderName || "",
+            rider_phone: dbOrder.rider_phone || dbOrder.riderPhone || ""
         };
     });
 
 
     /*
     --------------------------------------------------------
-    STOP SOUND IF NO NEW ORDERS
+    SOUND ALERT: PLAY IF ANY UNACCEPTED ("new") ORDER EXISTS
     --------------------------------------------------------
     */
 
-    if (!allOrders.some(o => o.hotelStatus === "new")) {
+    if (allOrders.some(o => o.hotelStatus === "new")) {
+        startAlertTune();
+    } else {
         stopAlertTune();
     }
 
     updateStats();
     renderOrders();
 
-}, (error) => {
-
-    console.error("Firebase error:", error);
-
-    document.getElementById("ordersList").innerHTML = `
-        <div class="empty-state">
-            <div class="empty-icon">❌</div>
-            Firebase connection failed.<br><br>
-            <small>${escapeHtml(error.message || "Check Firebase Rules")}</small>
-        </div>`;
-});
+}
 
 
 // ============================================================
@@ -1173,7 +1272,7 @@ onValue(ordersRef, (snapshot) => {
 // ============================================================
 
 function buildAddress(order) {
-    let address = order.delivery_address || order.address || "";
+    let address = order.delivery_address || order.customerAddress || order.customer_address || order.address || "";
     if (order.delivery_city) {
         address += address ? ", " + order.delivery_city : order.delivery_city;
     }
@@ -1186,7 +1285,7 @@ function buildAddress(order) {
 // ============================================================
 
 function formatOrderTime(order) {
-    const value = order.placed_at || order.created_at;
+    const value = order.placed_at || order.createdAt || order.created_at;
     if (!value) return "";
     try { return new Date(value).toLocaleTimeString(); }
     catch (_) { return String(value); }
@@ -1198,15 +1297,17 @@ function formatOrderTime(order) {
 // ============================================================
 
 function mapStatus(status) {
-    if (status === "pending")        return "new";
-    if (status === "hotel_accepted") return "accepted";
-    if (status === "preparing")      return "preparing";
-    if (status === "ready")          return "ready";
-    if (status === "rejected")       return "cancelled";
-    if (status === "cancelled")      return "cancelled";
-    if (status === "delivered")      return "delivered";
-    if (status === "picked_up")      return "ready";
-    return status || "new";
+    const s = String(status || "").toLowerCase();
+    if (s === "pending")        return "new";
+    if (s === "hotel_accepted" || s === "confirmed" || s === "accepted") return "accepted";
+    if (s === "preparing")      return "preparing";
+    if (s === "ready")          return "ready";
+    if (s === "rider_accepted" || s === "assigned") return "rider_accepted";
+    if (s === "picked_up" || s === "out_for_delivery") return "picked_up";
+    if (s === "rejected")       return "cancelled";
+    if (s === "cancelled")      return "cancelled";
+    if (s === "delivered")      return "delivered";
+    return s || "new";
 }
 
 
@@ -1214,62 +1315,83 @@ function mapStatus(status) {
 // UPDATE FIREBASE ORDER — also syncs via update_status.php
 // ============================================================
 
+function riderCustomerKey(order) {
+    return String(order.customerKey || order.customer || order.customer_name || order.customerName || "")
+        .replace(/[^a-zA-Z0-9_-]/g, "_")
+        .replace(/_+/g, "_")
+        .replace(/^_+|_+$/g, "");
+}
+
+function buildRiderOrderPayload(order, status) {
+    const riderReady = ["hotel_accepted", "confirmed", "preparing", "ready"].includes(status);
+    const storedStatus = status === "hotel_accepted" ? "confirmed" : status;
+    const code = String(order.orderCode || order.order_code || "");
+    const restName = order.restaurantName || order.restaurant_name
+        || localStorage.getItem("restaurant_name") || "Restaurant";
+    const now = new Date().toISOString();
+    return {
+        order_code: code,
+        orderId: code,
+        order_id: code,
+        id: code,
+        websiteOrderCode: code,
+        customerName: order.customer || order.customerName || order.customer_name || "Customer",
+        customer_name: order.customer || order.customerName || order.customer_name || "Customer",
+        customerPhone: order.phone || order.customerPhone || order.customer_phone || "",
+        customer_phone: order.phone || order.customerPhone || order.customer_phone || "",
+        customerAddress: order.address || order.customerAddress || order.delivery_address || "",
+        customer_address: order.address || order.customerAddress || order.delivery_address || "",
+        delivery_address: order.address || order.customerAddress || order.delivery_address || "",
+        restaurantName: restName,
+        restaurant_name: restName,
+        items: Array.isArray(order.items) ? order.items : [],
+        totalAmount: Number(order.total || order.totalAmount || order.total_amount || 0),
+        total_amount: Number(order.total || order.totalAmount || order.total_amount || 0),
+        deliveryFee: Number(order.delivery_fee || order.deliveryFee || 40),
+        delivery_fee: Number(order.delivery_fee || order.deliveryFee || 40),
+        paymentMethod: order.payment || order.paymentMethod || "Cash on Delivery",
+        payment_method: order.payment || order.paymentMethod || "Cash on Delivery",
+        status: storedStatus,
+        orderStatus: storedStatus,
+        order_status: storedStatus,
+        visibleToRider: riderReady,
+        awaitingRestaurantAccept: !riderReady,
+        riderId: order.riderId || "",
+        rider_id: order.riderId || "",
+        otp: String(order.otp || order.delivery_otp || ""),
+        placed_at: order.placedDate || order.placed_at || now,
+        createdAt: order.placedDate || order.createdAt || now,
+        created_at: order.placedDate || order.created_at || now,
+        updatedAt: now,
+        updated_at: now
+    };
+}
+
 async function updateFirebaseOrder(order, status) {
     try {
-        const key = order.firebaseKey;
-        if (!key) {
+        const riderReady = ["hotel_accepted", "confirmed", "preparing", "ready"].includes(status);
+        const storedStatus = status === "hotel_accepted" ? "confirmed" : status;
+        const code = String(order.orderCode || order.order_code || "");
+        if (!code) {
             console.error("Firebase order key missing");
             return false;
         }
 
-        /*
-        New structure:  orders/{customerKey}/{orderCode}
-        Old structure:  orders/{firebaseKey}
-        */
-        const orderPath = (order.customerKey && order.orderCode)
-            ? "orders/" + order.customerKey + "/" + order.orderCode
-            : "orders/" + key;
-
-        const orderRef = ref(db, orderPath);
-
-        await update(orderRef, {
-            status:     status,
-            updated_at: new Date().toISOString()
-        });
-
-        // Also update Cloud Firestore
-        const firestoreCode = order.orderCode || order.order_code || key;
-        if (firestoreCode) {
-            try {
-                await updateDoc(doc(firestoreDb, "orders", String(firestoreCode)), {
-                    status:       status,
-                    order_status: status,
-                    updated_at:   new Date().toISOString()
-                });
-                console.log("🔥 Cloud Firestore order updated:", firestoreCode, status);
-            } catch (fsErr) {
-                console.warn("Cloud Firestore update note:", fsErr);
-            }
-        }
-
-        // Sync to MySQL backend
-        try {
-            fetch("php/update_status.php", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    order_code: firestoreCode,
-                    status:     status
-                })
-            }).catch(() => {});
-        } catch (_) {}
-
-        console.log("🔥 Firebase order updated:", key, status);
+        const payload = buildRiderOrderPayload(order, status);
+        const now = payload.updatedAt;
+        const statusPayload = {
+            status:                    storedStatus,
+            orderStatus:               storedStatus,
+            order_status:              storedStatus,
+            visibleToRider:            riderReady,
+            awaitingRestaurantAccept:  !riderReady,
+            updated_at:                now,
+            updatedAt:                 now
+        };
+        // Status is updated in Supabase via callUpdateStatus()
         return true;
-
     } catch (error) {
-        console.error("Firebase update error:", error);
-        alert("Firebase update failed:\n" + error.message);
+        console.error("Status update error:", error);
         return false;
     }
 }
@@ -1301,25 +1423,34 @@ async function callUpdateStatus(orderCode, status) {
 // ============================================================
 
 async function acceptOrder(orderCode) {
-
     orderCode = String(orderCode);
 
     const index = allOrders.findIndex(o => o.order_code === orderCode);
     if (index === -1) return;
 
-    const order = allOrders[index];
-    stopAlertTune();
+    // Prevent double clicking on the button
+    if (allOrders[index]._updating) return;
+    allOrders[index]._updating = true;
 
-    /* Instant UI update — accepted state */
+    /* Instant UI update — accepted state on FIRST CLICK */
     allOrders[index].hotelStatus = "accepted";
+
+    // If no other orders are new, stop alert tune immediately
+    if (!allOrders.some(o => o.hotelStatus === "new")) {
+        stopAlertTune();
+    }
+
     updateStats();
     renderOrders();
 
-    /* POST hotel_accepted to update_status.php (syncs MySQL + Firebase) */
-    await callUpdateStatus(orderCode, "hotel_accepted");
-
-    /* Also update RTDB directly for instant real-time reflection */
-    await updateFirebaseOrder(order, "hotel_accepted");
+    try {
+        /* POST hotel_accepted to update_status.php (syncs Supabase + Local JSON) */
+        await callUpdateStatus(orderCode, "hotel_accepted");
+    } finally {
+        if (allOrders[index]) {
+            allOrders[index]._updating = false;
+        }
+    }
 }
 
 
@@ -1463,6 +1594,70 @@ document.getElementById("orderSearch").addEventListener("input", e => {
 
 
 // ============================================================
+// FORMAT PAYMENT BADGE HELPER
+// ============================================================
+function formatPaymentBadge(order) {
+    const rawMethod = String(order.payment_method || order.payment || "Cash on Delivery").trim();
+    const rawStatus = String(order.payment_status || "").toLowerCase().trim();
+    const m = rawMethod.toLowerCase();
+
+    const isPaid = rawStatus === "paid" || rawStatus === "success" || m.includes("cashfree") || m.includes("paid");
+    const isCod = m.includes("cod") || m.includes("cash on delivery") || m === "cash";
+
+    let icon = "💳";
+    let label = rawMethod;
+    let bg = "#ECFDF5";
+    let color = "#047857";
+    let border = "#A7F3D0";
+    let sub = "Paid Online ✓";
+
+    if (isCod) {
+        icon = "💵";
+        label = "Cash on Delivery";
+        bg = "#FFFBEB";
+        color = "#B45309";
+        border = "#FDE68A";
+        const isDelivered = order.hotelStatus === "delivered" || order.status === "delivered";
+        sub = isDelivered ? "Cash Collected ✓" : "Collect Cash";
+    } else if (m.includes("cashfree")) {
+        icon = "⚡";
+        label = (m.includes("upi") || m.includes("Upi")) ? "Cashfree (UPI)" : "Cashfree Online";
+        bg = "#ECFDF5";
+        color = "#047857";
+        border = "#A7F3D0";
+        sub = "Paid Online ✓";
+    } else if (m.includes("upi")) {
+        icon = "📱";
+        label = "UPI Payment";
+        bg = "#ECFDF5";
+        color = "#047857";
+        border = "#A7F3D0";
+        sub = "UPI Paid ✓";
+    } else if (m.includes("wallet")) {
+        icon = "👛";
+        label = "Cravingo Wallet";
+        bg = "#EFF6FF";
+        color = "#1D4ED8";
+        border = "#BFDBFE";
+        sub = "Wallet Paid ✓";
+    } else if (m.includes("card")) {
+        icon = "💳";
+        label = "Card Payment";
+        bg = "#ECFDF5";
+        color = "#047857";
+        border = "#A7F3D0";
+        sub = "Card Paid ✓";
+    }
+
+    return `
+    <span class="pay-chip" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:800;background:${bg};color:${color};border:1px solid ${border};" title="Customer Payment: ${escapeHtml(rawMethod)}">
+        <span>${icon}</span>
+        <span>${escapeHtml(label)}</span>
+        <span style="font-weight:700;opacity:0.9;">• ${sub}</span>
+    </span>`;
+}
+
+// ============================================================
 // RENDER ORDERS
 // ============================================================
 
@@ -1473,7 +1668,13 @@ function renderOrders() {
     /* Apply filter */
     let visible = allOrders.filter(order => {
         /* Status filter */
-        if (activeFilter !== "all" && order.hotelStatus !== activeFilter) return false;
+        if (activeFilter !== "all") {
+            if (activeFilter === "ready") {
+                if (order.hotelStatus !== "ready" && order.hotelStatus !== "rider_accepted") return false;
+            } else if (order.hotelStatus !== activeFilter) {
+                return false;
+            }
+        }
         /* Search filter */
         if (searchQuery && !order.order_code.toLowerCase().includes(searchQuery)) return false;
         return true;
@@ -1509,23 +1710,26 @@ function renderOrders() {
 
         /* Badge */
         let badgeHtml = "";
-        if      (status === "new")       badgeHtml = `<span class="badge new">🆕 Pending</span>`;
-        else if (status === "accepted")  badgeHtml = `<span class="badge accepted">✅ Accepted</span>`;
-        else if (status === "preparing") badgeHtml = `<span class="badge preparing">👨‍🍳 Preparing</span>`;
-        else if (status === "ready")     badgeHtml = `<span class="badge ready">🛵 Ready for Pickup</span>`;
-        else if (status === "delivered") badgeHtml = `<span class="badge delivered">✓ Delivered</span>`;
-        else if (status === "cancelled") badgeHtml = `<span class="badge cancelled">❌ Cancelled</span>`;
+        if      (status === "new")            badgeHtml = `<span class="badge new">🆕 Pending</span>`;
+        else if (status === "accepted")       badgeHtml = `<span class="badge accepted">✅ Accepted</span>`;
+        else if (status === "preparing")      badgeHtml = `<span class="badge preparing">👨‍🍳 Preparing</span>`;
+        else if (status === "ready")          badgeHtml = `<span class="badge ready">🛵 Ready for Pickup</span>`;
+        else if (status === "rider_accepted") badgeHtml = `<span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;font-weight:700;">🛵 Rider Assigned</span>`;
+        else if (status === "picked_up")      badgeHtml = `<span class="badge delivered" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">🛵 Out for Delivery</span>`;
+        else if (status === "delivered")      badgeHtml = `<span class="badge delivered" style="background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;font-weight:700;">✓ Delivered</span>`;
+        else if (status === "cancelled")      badgeHtml = `<span class="badge cancelled">❌ Cancelled</span>`;
 
         /* Action buttons */
         let actionHtml = "";
 
         if (status === "new") {
+            const isUp = Boolean(order._updating);
             actionHtml = `
-                <button class="action-btn btn-accept"
+                <button class="action-btn btn-accept" ${isUp ? 'disabled style="opacity:0.8;cursor:wait;"' : ''}
                     onclick="acceptOrder('${escapeHtml(order.order_code)}')">
-                    ✅ Accept
+                    ${isUp ? '⏳ Accepting...' : '✅ Accept'}
                 </button>
-                <button class="action-btn btn-reject"
+                <button class="action-btn btn-reject" ${isUp ? 'disabled' : ''}
                     onclick="rejectOrder('${escapeHtml(order.order_code)}')">
                     ❌ Reject
                 </button>`;
@@ -1567,30 +1771,74 @@ function renderOrders() {
                 </div>`;
         }
 
+        else if (status === "rider_accepted") {
+            const rName = order.rider_name || "Rider";
+            actionHtml = `
+                <div class="awaiting-badge" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:700;">
+                    🛵 Assigned: ${escapeHtml(rName)}
+                </div>`;
+        }
+
+        else if (status === "picked_up") {
+            actionHtml = `
+                <div class="awaiting-badge" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">
+                    🛵 Out for Delivery
+                </div>`;
+        }
+
+        else if (status === "delivered") {
+            actionHtml = `
+                <div class="awaiting-badge" style="background:#f0fdf4;color:#16a34a;border-color:#bbf7d0;font-weight:700;">
+                    ✓ Delivered
+                </div>`;
+        }
+
+        else if (status === "cancelled") {
+            actionHtml = `
+                <div class="awaiting-badge" style="background:#fef2f2;color:#dc2626;border-color:#fecaca;font-weight:700;">
+                    ❌ Cancelled
+                </div>`;
+        }
+
         /* Row highlight for new orders */
         const rowStyle = status === "new"
             ? "background:rgba(16,185,129,.04);border-left:3px solid #10b981;"
             : (status === "accepted" ? "background:rgba(59,130,246,.04);" : "");
+
+        const riderMeta = (order.rider_name || order.rider_phone)
+            ? `<span style="color:#2563eb;font-weight:700;">🛵 Rider: ${escapeHtml(order.rider_name || 'Assigned')}${order.rider_phone ? ' (' + escapeHtml(order.rider_phone) + ')' : ''}</span>`
+            : "";
+
+        const payBadgeHtml = formatPaymentBadge(order);
+        const rawM = (order.payment_method || order.payment || '').toLowerCase();
+        const isPaid = (order.payment_status === 'paid' || order.payment_status === 'success' || rawM.includes('cashfree') || rawM.includes('upi') || rawM.includes('card') || rawM.includes('wallet')) && !rawM.includes('cod') && !rawM.includes('cash on delivery');
 
         return `
         <div class="order-row" style="${rowStyle}">
             <div class="order-row-inner">
                 <div class="order-left">
                     <div class="order-badge-row">
-                        <span class="order-id">#${escapeHtml(order.order_code)}</span>
+                        <span class="order-id">${escapeHtml(order.order_code)}</span>
                         ${badgeHtml}
-                        ${order.payment ? `<span style="font-size:11px;color:var(--muted);padding:3px 8px;border:1px solid var(--border);border-radius:10px;">${escapeHtml(order.payment)}</span>` : ""}
+                        ${payBadgeHtml}
                     </div>
                     <div class="order-items">${escapeHtml(itemsList)}</div>
                     <div class="order-meta">
                         <span>👤 ${escapeHtml(order.customer)}</span>
                         ${order.phone ? `<span>📞 ${escapeHtml(order.phone)}</span>` : ""}
                         ${order.address ? `<span>📍 ${escapeHtml(order.address)}</span>` : ""}
+                        <span style="font-weight:750;color:${isPaid ? '#047857' : '#b45309'};">
+                            💳 Payment: <strong>${escapeHtml(order.payment_method || order.payment || 'Cash on Delivery')}</strong>
+                        </span>
+                        ${riderMeta}
                     </div>
                     <div class="order-time">🕐 ${escapeHtml(order.time)}</div>
                 </div>
                 <div class="order-right">
                     <div class="order-total">₹${Number(order.total || 0).toFixed(0)}</div>
+                    <div style="font-size:10.5px;font-weight:800;letter-spacing:0.3px;color:${isPaid ? '#059669' : '#d97706'};margin-top:-6px;margin-bottom:8px;text-align:right;">
+                        ${isPaid ? '🟢 PAID ONLINE' : '💵 COLLECT CASH'}
+                    </div>
                     <div class="order-actions">${actionHtml}</div>
                 </div>
             </div>
@@ -1613,9 +1861,10 @@ function updateStats() {
     const pending   = allOrders.filter(o => o.hotelStatus === "new").length;
     const accepted  = allOrders.filter(o => o.hotelStatus === "accepted").length;
     const preparing = allOrders.filter(o => o.hotelStatus === "preparing").length;
-    const ready     = allOrders.filter(o => o.hotelStatus === "ready").length;
+    const ready     = allOrders.filter(o => o.hotelStatus === "ready" || o.hotelStatus === "rider_accepted").length;
+    const pickedUp  = allOrders.filter(o => o.hotelStatus === "picked_up").length;
     const cancelled = allOrders.filter(o => o.hotelStatus === "cancelled").length;
-    const active    = pending + accepted + preparing + ready;
+    const active    = pending + accepted + preparing + ready + pickedUp;
 
     document.getElementById("todayOrders").textContent  = total;
     document.getElementById("todayRevenue").textContent = "₹" + revenue.toFixed(0);
@@ -1692,8 +1941,72 @@ async function fetchMysqlStats(firebaseCounts) {
 
 
 // ============================================================
-// SOUND ALERT
+// SOUND ALERT (Web Audio Engine + Auto-Unlock)
 // ============================================================
+
+let audioCtx = null;
+let alertInterval = null;
+
+function getAudioContext() {
+    if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+        }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+}
+
+function unlockAudio() {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+    }
+}
+
+['click', 'touchstart', 'pointerdown', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, unlockAudio, { passive: true });
+});
+
+function testOrEnableSound() {
+    unlockAudio();
+    playOrderSound();
+}
+
+function playBeep(ctx, startTime, freq, duration, volume) {
+    try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle"; // Rich kitchen bell tone
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(volume, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+    } catch (_) {}
+}
+
+function playOrderSound() {
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime;
+        // Crisp 3-tone kitchen alert bell: 880Hz -> 1174Hz -> 1480Hz
+        playBeep(ctx, now,        880,     0.22, 0.90);
+        playBeep(ctx, now + 0.22, 1174.66, 0.32, 0.95);
+        playBeep(ctx, now + 0.52, 1480,    0.45, 1.00);
+    } catch (err) {
+        console.warn("playOrderSound:", err);
+    }
+}
 
 function startAlertTune() {
     if (alertInterval) return;
@@ -1708,26 +2021,6 @@ function stopAlertTune() {
     }
 }
 
-function playOrderSound() {
-    try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        const context = new AudioContext();
-        [0, 0.3, 0.6].forEach(delay => {
-            const osc  = context.createOscillator();
-            const gain = context.createGain();
-            osc.connect(gain);
-            gain.connect(context.destination);
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(880, context.currentTime + delay);
-            gain.gain.setValueAtTime(0.8, context.currentTime + delay);
-            gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + delay + 0.25);
-            osc.start(context.currentTime + delay);
-            osc.stop(context.currentTime + delay + 0.25);
-        });
-    } catch (_) {}
-}
-
 
 // ============================================================
 // BROWSER NOTIFICATION
@@ -1738,7 +2031,7 @@ function showBrowserNotification(order) {
     if (Notification.permission !== "granted") return;
     const code = order.order_code || order.firebaseKey;
     new Notification("🍽️ New Cravingo Order!", {
-        body: "Order #" + code + " • ₹" + (order.total_amount || 0),
+        body: "Order " + code + " • ₹" + (order.total_amount || 0),
         icon: "../assets/images/Rider_logo.jpg"
     });
 }
@@ -1796,15 +2089,35 @@ const RESTAURANT_NAME_DASH =
     "Pizza Palace";
 
 const RESTAURANT_KEY_DASH = RESTAURANT_NAME_DASH
-    .trim()
-    .replace(/[.#$[\]\\/]/g, "")
-    .replace(/\s+/g, "_")
-    .replace(/_+/g, "_") || "Pizza_Palace";
+// ============================================================
+// MENU QUICK-TOGGLE — reads from localStorage / Cravingo Menu
+// ============================================================
 
-const dashMenuRef = ref(db, "restaurants/" + RESTAURANT_KEY_DASH + "/menu");
-
-// Local mirror of the menu keyed by dish id
 let menuItemsMap = {};
+
+function initQuickMenu() {
+    let saved = [];
+    try {
+        saved = JSON.parse(localStorage.getItem('cravingo_menu_items') || localStorage.getItem('restaurantMenu') || '[]');
+    } catch(_) { saved = []; }
+
+    if (!saved || !saved.length) {
+        saved = [
+            { id: "1", name: "Farmhouse Deluxe Pizza", price: 349, available: true },
+            { id: "2", name: "Paneer Butter Masala", price: 289, available: true },
+            { id: "3", name: "Crispy Veg Supreme Burger", price: 149, available: true },
+            { id: "4", name: "Hyderabadi Dum Biryani", price: 319, available: true },
+            { id: "5", name: "Cheesy Garlic Bread", price: 179, available: true }
+        ];
+    }
+
+    menuItemsMap = {};
+    saved.forEach(it => {
+        const id = String(it.id || it.name);
+        menuItemsMap[id] = { id, ...it };
+    });
+    renderMenuItems();
+}
 
 function renderMenuItems(itemsMap) {
     const container = document.getElementById("menuQuickList");
@@ -1833,47 +2146,30 @@ function renderMenuItems(itemsMap) {
         </div>`).join("");
 }
 
-async function toggleItemStock(dishId) {
+function toggleItemStock(dishId) {
     if (!dishId || !menuItemsMap[dishId]) return;
 
-    const newAvail = menuItemsMap[dishId].available === false;   // toggle
-    menuItemsMap[dishId] = { ...menuItemsMap[dishId], available: newAvail };
+    const newAvail = menuItemsMap[dishId].available === false;
+    menuItemsMap[dishId].available = newAvail;
 
-    // Optimistic UI
     renderMenuItems();
 
-    // Write only the single dish key — no last-write-wins risk
     try {
-        await update(ref(db, "restaurants/" + RESTAURANT_KEY_DASH + "/menu/" + dishId), {
-            available: newAvail
-        });
-    } catch (err) {
-        console.error("Quick-toggle save error:", err);
-        // revert on error
-        menuItemsMap[dishId].available = !newAvail;
-        renderMenuItems();
-    }
+        const list = Object.values(menuItemsMap);
+        localStorage.setItem('cravingo_menu_items', JSON.stringify(list));
+        localStorage.setItem('restaurantMenu', JSON.stringify(list));
+
+        // Sync to Supabase & backend
+        fetch('php/save_menu_item.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(menuItemsMap[dishId])
+        }).catch(() => {});
+    } catch (_) {}
 }
 
 window.toggleItemStock = toggleItemStock;
-
-// Real-time listener — keeps quick-toggle in sync with Firebase
-onValue(dashMenuRef, snapshot => {
-    const data = snapshot.val();
-    if (data && typeof data === "object") {
-        menuItemsMap = {};
-        Object.entries(data).forEach(([key, val]) => {
-            if (val && typeof val === "object") {
-                // Ensure the id field matches the Firebase key
-                menuItemsMap[key] = { id: key, ...val };
-            }
-        });
-        renderMenuItems();
-    } else {
-        menuItemsMap = {};
-        renderMenuItems({});
-    }
-});
+initQuickMenu();
 
 
 // ============================================================

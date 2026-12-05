@@ -16,26 +16,29 @@
    ROOT — override zomato-common.css defaults
 ============================================================ */
 :root {
-    --bg:       #080a12;
-    --panel:    #0f1220;
-    --panel2:   #141826;
-    --border:   rgba(255,255,255,.08);
-    --text:     #fff;
-    --muted:    rgba(255,255,255,.55);
-    --primary:  #e23744;
-    --primary2: #ff5b65;
-    --green:    #10b981;
-    --amber:    #f59e0b;
-    --blue:     #3b82f6;
-    --purple:   #8b5cf6;
-    --teal:     #14b8a6;
-    --shadow:   0 16px 45px rgba(0,0,0,.3);
+    --bg:          #F8FAFC;
+    --panel:       #FFFFFF;
+    --panel2:      #F1F5F9;
+    --border:      #E5E7EB;
+    --text:        #172033;
+    --muted:       #64748B;
+    --primary:     #FF4057;
+    --primary2:    #FF6B7A;
+    --green:       #10B981;
+    --amber:       #F59E0B;
+    --blue:        #3B82F6;
+    --purple:      #8B5CF6;
+    --teal:        #14B8A6;
+    --shadow:      0 4px 12px rgba(0,0,0,.08);
+    --shadow-sm:   0 1px 3px rgba(0,0,0,.06);
+    --radius:      10px;
+    --radius-lg:   14px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    background: radial-gradient(circle at 70% 0%, rgba(226,55,68,.08), transparent 35%), var(--bg);
+    background: var(--bg);
     color: var(--text);
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
@@ -52,12 +55,12 @@ button, input, select { font: inherit; }
     align-items: center;
     justify-content: space-between;
     padding: 0 28px;
-    background: rgba(15,18,32,.97);
+    background: #FFFFFF;
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 200;
-    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-sm);
 }
 
 .topbar-left { display: flex; align-items: center; gap: 14px; }
@@ -70,10 +73,10 @@ button, input, select { font: inherit; }
     border-radius: 10px;
     display: grid; place-items: center;
     font-size: 18px;
-    box-shadow: 0 6px 20px rgba(226,55,68,.3);
+    box-shadow: 0 4px 12px rgba(255,64,87,.25);
 }
 
-.logo-text { font-size: 17px; font-weight: 900; letter-spacing: -.3px; }
+.logo-text { font-size: 17px; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
 .logo-sub  { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .6px; text-transform: uppercase; margin-top: -2px; }
 
 .divider-v { width: 1px; height: 30px; background: var(--border); margin: 0 4px; }
@@ -82,16 +85,16 @@ button, input, select { font: inherit; }
 .topbar-right { display: flex; align-items: center; gap: 16px; }
 
 .logout-link {
-    color: #ff6b6b;
+    color: var(--primary);
     text-decoration: none;
     font-size: 13px;
     font-weight: 700;
     padding: 9px 14px;
     border-radius: 8px;
-    border: 1px solid rgba(255,107,107,.25);
+    border: 1px solid rgba(255,64,87,.25);
     transition: .2s;
 }
-.logout-link:hover { background: rgba(255,107,107,.1); }
+.logout-link:hover { background: rgba(255,64,87,.08); }
 
 /* ============================================================
    LAYOUT
@@ -125,15 +128,15 @@ button, input, select { font: inherit; }
     border-radius: 9px;
     display: grid; place-items: center;
     font-size: 16px;
-    box-shadow: 0 5px 16px rgba(226,55,68,.25);
+    box-shadow: 0 4px 12px rgba(255,64,87,.2);
 }
 
-.sidebar-brand-name { font-size: 16px; font-weight: 900; letter-spacing: -.3px; }
+.sidebar-brand-name { font-size: 16px; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
 .sidebar-brand-sub  { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .8px; text-transform: uppercase; margin-top: 1px; }
 
 .sidebar-section-label {
     padding: 0 20px 8px;
-    color: rgba(255,255,255,.3);
+    color: #94A3B8;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.4px;
@@ -151,18 +154,21 @@ button, input, select { font: inherit; }
     font-weight: 700;
     border-left: 3px solid transparent;
     transition: .2s ease;
+    margin: 2px 8px;
+    border-radius: 8px;
 }
 
 .sidebar a:hover {
-    background: rgba(226,55,68,.08);
-    color: #fff;
-    border-left-color: rgba(226,55,68,.4);
+    background: #FFF5F6;
+    color: var(--primary);
+    border-left-color: rgba(255,64,87,.3);
 }
 
 .sidebar a.active {
-    background: rgba(226,55,68,.12);
-    color: #fff;
-    border-left-color: #e23744;
+    background: linear-gradient(135deg, rgba(255,64,87,.1), rgba(255,107,122,.06));
+    color: var(--primary);
+    border-left-color: var(--primary);
+    font-weight: 800;
 }
 
 .sidebar a .nav-icon { width: 22px; text-align: center; font-size: 16px; }
@@ -192,22 +198,22 @@ button, input, select { font: inherit; }
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 22px 20px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    box-shadow: var(--shadow-sm);
     transition: .25s ease;
 }
 
-.stat-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.14); }
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 
 .stat-card .stat-icon  { font-size: 26px; margin-bottom: 10px; }
 .stat-card .stat-lbl   { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: .6px; margin-bottom: 6px; }
-.stat-card .stat-val   { font-size: 28px; font-weight: 900; color: #fff; }
+.stat-card .stat-val   { font-size: 28px; font-weight: 900; color: var(--text); }
 
-.stat-card.c-green  .stat-val { color: #10b981; }
-.stat-card.c-blue   .stat-val { color: #60a5fa; }
-.stat-card.c-purple .stat-val { color: #a78bfa; }
-.stat-card.c-amber  .stat-val { color: #fbbf24; }
-.stat-card.c-teal   .stat-val { color: #2dd4bf; }
-.stat-card.c-red    .stat-val { color: #f87171; }
+.stat-card.c-green  .stat-val { color: #059669; }
+.stat-card.c-blue   .stat-val { color: #2563EB; }
+.stat-card.c-purple .stat-val { color: #7C3AED; }
+.stat-card.c-amber  .stat-val { color: #D97706; }
+.stat-card.c-teal   .stat-val { color: #0D9488; }
+.stat-card.c-red    .stat-val { color: var(--primary); }
 
 /* ============================================================
    SECTION BOXES
@@ -251,15 +257,15 @@ button, input, select { font: inherit; }
 }
 
 .breakdown-item .b-icon  { font-size: 26px; margin-bottom: 8px; }
-.breakdown-item .b-val   { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.breakdown-item .b-val   { font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
 .breakdown-item .b-lbl   { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
 
 /* ============================================================
    COMMISSION INFO CARD
 ============================================================ */
 .commission-card {
-    background: linear-gradient(135deg, rgba(139,92,246,.15), rgba(59,130,246,.1));
-    border: 1px solid rgba(139,92,246,.25);
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border: 1px solid #C7D2FE;
     border-radius: 14px;
     padding: 24px;
     margin-bottom: 24px;
@@ -271,14 +277,14 @@ button, input, select { font: inherit; }
 
 .commission-icon { font-size: 36px; flex-shrink: 0; }
 
-.commission-text h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+.commission-text h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
 .commission-text p  { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 4px; }
 
 .commission-badge {
     display: inline-block;
-    background: rgba(139,92,246,.2);
-    border: 1px solid rgba(139,92,246,.35);
-    color: #a78bfa;
+    background: rgba(139,92,246,.12);
+    border: 1px solid rgba(139,92,246,.3);
+    color: #7C3AED;
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 12px;
@@ -305,22 +311,24 @@ button, input, select { font: inherit; }
     text-transform: uppercase;
     letter-spacing: .6px;
     color: var(--muted);
+    background: var(--panel2);
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
 }
 
 .orders-table td {
     padding: 14px 16px;
-    border-bottom: 1px solid rgba(255,255,255,.04);
+    border-bottom: 1px solid #F1F5F9;
     vertical-align: middle;
+    color: var(--text);
 }
 
 .orders-table tr:last-child td { border-bottom: none; }
 
-.orders-table tr:hover td { background: rgba(255,255,255,.02); }
+.orders-table tr:hover td { background: #FAFAFA; }
 
-.order-code-cell { font-weight: 800; color: #ff6b6b; }
-.amount-cell     { font-weight: 800; color: #10b981; }
+.order-code-cell { font-weight: 800; color: var(--primary); }
+.amount-cell     { font-weight: 800; color: #059669; }
 
 /* ============================================================
    EMPTY / LOADING STATES
@@ -339,7 +347,7 @@ button, input, select { font: inherit; }
 .loading-pulse {
     display: inline-block;
     width: 80px; height: 22px;
-    background: linear-gradient(90deg, var(--panel2) 25%, rgba(255,255,255,.07) 50%, var(--panel2) 75%);
+    background: linear-gradient(90deg, var(--panel2) 25%, #E5E7EB 50%, var(--panel2) 75%);
     background-size: 200% 100%;
     animation: pulse 1.4s infinite;
     border-radius: 6px;
@@ -378,6 +386,7 @@ button, input, select { font: inherit; }
         border-left: none;
         border-bottom: 2px solid transparent;
         border-radius: 7px;
+        margin: 0;
     }
     .sidebar a.active { border-left: none; border-bottom-color: var(--primary); }
     .content { padding: 18px 15px; }
@@ -430,6 +439,10 @@ button, input, select { font: inherit; }
             <span class="nav-icon">📋</span>
             Orders
         </a>
+        <a href="bookings.php">
+            <span class="nav-icon">🪑</span>
+            Table Bookings
+        </a>
         <a href="menu.php">
             <span class="nav-icon">🍽️</span>
             Menu
@@ -442,10 +455,14 @@ button, input, select { font: inherit; }
             <span class="nav-icon">🏪</span>
             Profile
         </a>
+        <a href="reviews.php">
+            <span class="nav-icon">⭐</span>
+            Reviews
+        </a>
 
         <div class="sidebar-spacer"></div>
 
-        <a href="index.php" style="color:#ff6b6b;margin-top:8px;">
+        <a href="index.php" style="color:var(--primary);margin-top:8px;">
             <span class="nav-icon">🚪</span>
             Logout
         </a>
@@ -455,7 +472,7 @@ button, input, select { font: inherit; }
     <div class="content">
 
         <div class="page-title">Earnings &amp; Payouts</div>
-        <div class="page-sub">💰 Real-time sales data from Firebase</div>
+        <div class="page-sub">💰 Real-time sales &amp; payouts overview</div>
 
         <!-- STAT CARDS -->
         <div class="stat-grid">
@@ -534,8 +551,8 @@ button, input, select { font: inherit; }
             </div>
             <div id="recentOrdersWrap">
                 <div class="empty-state">
-                    <div class="empty-icon">🔥</div>
-                    Connecting to Firebase…
+                    <div class="empty-icon">⚡</div>
+                    Connecting to Live Sales…
                 </div>
             </div>
         </div>
@@ -728,11 +745,17 @@ function renderRecentOrders(orders) {
         const customer = esc(o.customer_name || o.name || "—");
         const total    = parseFloat(o.total_amount || o.total || 0);
         const date     = fmtDate(o.placed_at || o.created_at || "");
+        const pay      = esc(o.payment_method || o.payment || "Cash on Delivery");
+        const isOnline = pay.toLowerCase().includes("cashfree") || pay.toLowerCase().includes("upi") || pay.toLowerCase().includes("card");
+        const payBadge = isOnline
+            ? `<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;">💳 ${pay}</span>`
+            : `<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:800;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;">💵 COD</span>`;
         return `
             <tr>
                 <td class="order-code-cell">${code}</td>
                 <td>${customer}</td>
                 <td class="amount-cell">${rupees(total)}</td>
+                <td>${payBadge}</td>
                 <td style="color:var(--muted)">${date}</td>
             </tr>`;
     }).join("");
@@ -745,6 +768,7 @@ function renderRecentOrders(orders) {
                         <th>Order ID</th>
                         <th>Customer</th>
                         <th>Amount</th>
+                        <th>Payment Mode</th>
                         <th>Date</th>
                     </tr>
                 </thead>
@@ -754,11 +778,30 @@ function renderRecentOrders(orders) {
 }
 
 // ============================================================
-// MAIN LISTENER
+// MAIN LISTENER — listens BOTH paths used by place_order.php
 // ============================================================
-onValue(ref(db, "orders"), (snapshot) => {
 
-    const orders = extractOrders(snapshot.val());
+let _ordersData    = {};   // from  orders/
+let _fdOrdersData  = {};   // from  foodDelivery/orders/
+
+function mergeAndProcess() {
+    // Merge both snapshots; foodDelivery takes precedence if same key
+    const combined = Object.assign({}, _ordersData, _fdOrdersData);
+    processOrders(combined);
+}
+
+onValue(ref(db, "orders"), (snapshot) => {
+    _ordersData = snapshot.val() || {};
+    mergeAndProcess();
+});
+
+onValue(ref(db, "foodDelivery/orders"), (snapshot) => {
+    _fdOrdersData = snapshot.val() || {};
+    mergeAndProcess();
+});
+
+function processOrders(data) {
+    const orders = extractOrders(data);
 
     // ---- Date helpers ----
     const todayStr = ymd(new Date());
@@ -774,38 +817,29 @@ onValue(ref(db, "orders"), (snapshot) => {
     let onlineCount = 0;
 
     orders.forEach(o => {
-        const status    = String(o.status || "").toLowerCase();
+        const status    = String(o.status || o.orderStatus || "").toLowerCase();
         const cancelled = (status === "cancelled" || status === "rejected");
         const delivered = (status === "delivered" || status === "completed");
-        const amount    = parseFloat(o.total_amount || o.total || 0);
-        const dateStr   = o.placed_at || o.created_at || "";
-        const payment   = String(o.payment_method || o.payment_type || "").toLowerCase();
+        const amount    = parseFloat(o.total_amount || o.totalAmount || o.total || 0);
 
-        // Today's sales (non-cancelled)
-        if (!cancelled && isToday(dateStr)) {
-            todaySales += amount;
-        }
+        // Flexible date parsing — handle epoch ms, ISO, and YYYY-MM-DD
+        const rawDate = o.placed_at || o.createdAt || o.created_at || o.timestamp || "";
+        const dateStr = parseOrderDate(rawDate);
 
-        // Week sales (non-cancelled)
-        if (!cancelled && withinDays(dateStr, 7)) {
-            weekSales += amount;
-        }
+        const payment = String(o.payment_method || o.paymentMethod || o.payment_type || "cash").toLowerCase();
 
-        // Month sales (non-cancelled)
-        if (!cancelled && withinDays(dateStr, 30)) {
-            monthSales += amount;
-        }
+        if (!cancelled && isToday(dateStr))        { todaySales += amount; }
+        if (!cancelled && withinDays(dateStr,  7)) { weekSales  += amount; }
+        if (!cancelled && withinDays(dateStr, 30)) { monthSales += amount; }
 
-        // Delivered counts
         if (delivered) {
-            if (isToday(dateStr))         delivToday++;
-            if (withinDays(dateStr,  7))  delivWeek++;
-            if (withinDays(dateStr, 30))  delivMonth++;
+            if (isToday(dateStr))          delivToday++;
+            if (withinDays(dateStr,  7))   delivWeek++;
+            if (withinDays(dateStr, 30))   delivMonth++;
         }
 
-        // Payment breakdown (this month, non-cancelled)
         if (!cancelled && withinDays(dateStr, 30)) {
-            if (payment === "cod" || payment === "cash") {
+            if (payment === "cod" || payment === "cash" || payment.includes("delivery")) {
                 codCount++;
             } else {
                 onlineCount++;
@@ -813,10 +847,8 @@ onValue(ref(db, "orders"), (snapshot) => {
         }
     });
 
-    // Avg order value = week sales / delivered week (avoid div-by-zero)
-    const avgOrder = delivWeek > 0 ? weekSales / delivWeek : 0;
+    const avgOrder = delivWeek > 0 ? weekSales / delivWeek : (orders.length > 0 ? monthSales / Math.max(delivMonth,1) : 0);
 
-    // ---- Update DOM ----
     document.getElementById("todaySales").textContent  = rupees(todaySales);
     document.getElementById("weekSales").textContent   = rupees(weekSales);
     document.getElementById("monthSales").textContent  = rupees(monthSales);
@@ -827,9 +859,8 @@ onValue(ref(db, "orders"), (snapshot) => {
     document.getElementById("onlineCount").textContent = onlineCount;
     document.getElementById("delivMonthBreakdown").textContent = delivMonth;
 
-    // Render table
     renderRecentOrders(orders);
-});
+}
 
 </script>
 </body>

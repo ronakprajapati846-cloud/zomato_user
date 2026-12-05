@@ -1,0 +1,57 @@
+/* =========================================================
+   CRAVINGO BITE RUSH — CLEAN MODERN ZOMATO DESIGN SYSTEM (ROOT)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --primary: #e23744;
+  --primary-hover: #cb202d;
+  --primary-light: #fff5f5;
+  --primary-gradient: linear-gradient(135deg, #e23744 0%, #ff5252 100%);
+  
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+  
+  --text-main: #1c1c1c;
+  --text-muted: #696969;
+  --text-subtle: #9c9c9c;
+  
+  --border-light: #e8e8e8;
+
+  /* Missing variables — restaurant/rider/admin use these */
+  --font-primary: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --transition-smooth: all 0.2s ease;
+  --border-subtle: #f0f0f0;
+  
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --shadow-dropdown: 0 15px 40px rgba(0, 0, 0, 0.15);
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+  
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-family);
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}

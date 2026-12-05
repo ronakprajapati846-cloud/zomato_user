@@ -35,6 +35,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
   <nav class="sidebar-nav">
     <a href="dashboard.php"   class="nav-link"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></a>
     <a href="orders.php"      class="nav-link"><span class="nav-icon">🛵</span><span class="nav-text">Live Orders</span></a>
+    <a href="bookings.php"    class="nav-link"><span class="nav-icon">🪑</span><span class="nav-text">Table Bookings</span></a>
     <a href="users.php"       class="nav-link"><span class="nav-icon">👥</span><span class="nav-text">Customer CRM</span></a>
     <a href="restaurants.php" class="nav-link"><span class="nav-icon">🍴</span><span class="nav-text">Restaurants</span></a>
     <a href="riders.php"      class="nav-link active"><span class="nav-icon">🏍️</span><span class="nav-text">Rider Fleet</span></a>
@@ -73,14 +74,15 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
 
   <!-- Page header -->
   <div class="page-header">
-    <div><h2>🏍️ Rider Fleet</h2><p>Real-time rider duty status, trips &amp; vehicle details</p></div>
+    <div><h2>🏍️ Rider Fleet</h2><p><span id="registeredRiderLabel">Registered riders</span> · real-time duty status, trips &amp; vehicle details</p></div>
+    <button class="btn-primary" onclick="openRiderModal()">+ Add Rider</button>
   </div>
 
   <!-- Rider mini-stats -->
   <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:24px;">
     <div class="stat-card">
       <div class="stat-icon purple">🏍️</div>
-      <div><div class="stat-num" id="rsTotal">—</div><div class="stat-label">Total Riders</div></div>
+      <div><div class="stat-num" id="rsTotal">—</div><div class="stat-label">Registered Riders</div></div>
     </div>
     <div class="stat-card">
       <div class="stat-icon green">🟢</div>
@@ -137,6 +139,83 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
 
 </div><!-- end main-content -->
 
+<!-- Add/Edit Rider Modal -->
+<div id="riderModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;overflow-y:auto;">
+  <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:520px;margin:16px auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <h3 id="riderModalTitle" style="margin:0 0 24px;font-size:20px;">Add Rider</h3>
+    <form id="riderForm" onsubmit="saveRider(event)">
+      <input type="hidden" id="riderId" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">First Name *</label>
+          <input type="text" id="rnFirst" required placeholder="Raju" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Last Name</label>
+          <input type="text" id="rnLast" placeholder="Kumar" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Phone *</label>
+          <input type="tel" id="rnPhone" required placeholder="9876543210" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Email</label>
+          <input type="email" id="rnEmail" placeholder="rider@email.com" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">City / Zone</label>
+          <input type="text" id="rnCity" placeholder="Mumbai" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Vehicle Type</label>
+          <select id="rnVehicle" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;">
+            <option value="">Select…</option>
+            <option value="Bike">Bike</option>
+            <option value="Scooter">Scooter</option>
+            <option value="Bicycle">Bicycle</option>
+            <option value="Car">Car</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Vehicle Number</label>
+          <input type="text" id="rnVehicleNo" placeholder="MH12AB1234" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">App Password</label>
+          <input type="password" id="rnPassword" placeholder="Leave blank to keep" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;" />
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Status</label>
+          <select id="rnStatus" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;">
+            <option value="1">Active</option>
+            <option value="0">Inactive</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;">Verified</label>
+          <select id="rnVerified" style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:8px;margin-top:4px;font-size:14px;box-sizing:border-box;">
+            <option value="0">Not Verified</option>
+            <option value="1">Verified ✓</option>
+          </select>
+        </div>
+      </div>
+      <div id="riderFormMsg" style="margin-bottom:12px;font-size:13px;"></div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button type="button" onclick="closeRiderModal()" style="padding:10px 20px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;">Cancel</button>
+        <button type="submit" style="padding:10px 24px;background:#FF4057;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;">Save Rider</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const RIDER_COLORS = ['#3B82F6','#8B5CF6','#10B981','#F59E0B','#EF4444','#EC4899'];
 const PAGE_SIZE = 20;
@@ -164,6 +243,11 @@ async function loadRiderMiniStats() {
       document.getElementById('rsOnline').textContent  = d.online_riders;
       document.getElementById('rsOffline').textContent = d.offline_riders;
       document.getElementById('rsBusy').textContent    = d.busy_riders;
+      const label = document.getElementById('registeredRiderLabel');
+      if (label) {
+        const n = Number(d.total_riders || 0);
+        label.textContent = n + ' rider' + (n === 1 ? '' : 's') + ' registered';
+      }
     }
   } catch(e) {}
 }
@@ -190,11 +274,13 @@ function renderPage() {
   const pageData = allRiders.slice(start, end);
 
   tbody.innerHTML = pageData.map((r, i) => {
-    const name      = ((r.first_name || '') + ' ' + (r.last_name || '')).trim() || '—';
-    const initial   = (r.first_name || 'R')[0].toUpperCase();
+    const name      = ((r.first_name || '') + ' ' + (r.last_name || '')).trim() || r.name || '—';
+    const initial   = (r.first_name || r.name || 'R')[0].toUpperCase();
     const colorIdx  = (start + i) % RIDER_COLORS.length;
     const color     = RIDER_COLORS[colorIdx];
-    const isOnline  = parseInt(r.is_online  || 0) === 1;
+    const isOnline  = r.is_online == 1 || r.is_online === true || r.is_online === 'true'
+                   || r.is_available == 1 || r.is_available === true || r.is_available === 'true'
+                   || ['online', 'available', 'busy', 'on_delivery'].includes((r.status || '').toLowerCase());
     const isBusy    = parseInt(r.active_orders || 0) > 0;
     const phone     = r.phone || '—';
     const city      = r.city  || '—';
@@ -204,9 +290,10 @@ function renderPage() {
     const assigned  = parseInt(r.active_orders || 0);
     const rating    = parseFloat(r.rating || 0);
 
-    const hasPhoto  = r.profile_photo_url && r.profile_photo_url !== 'null' && r.profile_photo_url.trim() !== '';
+    const hasPhoto  = (r.profile_photo_url || r.profile_image) && (r.profile_photo_url || r.profile_image) !== 'null';
+    const photoUrl  = r.profile_photo_url || r.profile_image || '';
     const avatarHtml = hasPhoto
-      ? `<img src="${r.profile_photo_url}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" alt="" />`
+      ? `<img src="${photoUrl}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" alt="" />`
       : `<div class="row-avatar" style="background:${color};">${initial}</div>`;
 
     const onlineBadge = isOnline
@@ -247,7 +334,7 @@ function renderPage() {
         <td><strong>${assigned}</strong></td>
         <td><strong>${completed}</strong></td>
         <td>${ratingHtml}</td>
-        <td><a href="#" class="btn-outline btn-sm">View</a></td>
+        <td><button class="btn-outline btn-sm" onclick='openRiderModal(${JSON.stringify(r)})'>Edit</button></td>
       </tr>`;
   }).join('');
 
@@ -303,9 +390,69 @@ function loadRiders(silent) {
 }
 
 loadRiderMiniStats();
-setInterval(loadRiderMiniStats, 30000);
+setInterval(loadRiderMiniStats, 15000);
 loadRiders();
-setInterval(function() { loadRiders(true); }, 60000);
+setInterval(function() { loadRiders(true); }, 15000);
+
+// ── Rider Modal ─────────────────────────────────────────────
+function openRiderModal(r) {
+  document.getElementById('riderId').value      = r?.id || '';
+  document.getElementById('rnFirst').value      = r?.first_name || '';
+  document.getElementById('rnLast').value       = r?.last_name || '';
+  document.getElementById('rnPhone').value      = r?.phone || '';
+  document.getElementById('rnEmail').value      = r?.email || '';
+  document.getElementById('rnCity').value       = r?.city || '';
+  document.getElementById('rnVehicle').value    = r?.vehicle_type || '';
+  document.getElementById('rnVehicleNo').value  = r?.vehicle_number || '';
+  document.getElementById('rnPassword').value   = '';
+  document.getElementById('rnStatus').value     = (r?.is_active !== undefined) ? String(r.is_active) : '1';
+  document.getElementById('rnVerified').value   = (r?.is_verified !== undefined) ? String(r.is_verified) : '0';
+  document.getElementById('riderModalTitle').textContent = r ? 'Edit Rider' : 'Add Rider';
+  document.getElementById('riderFormMsg').textContent = '';
+  document.getElementById('riderModal').style.display = 'flex';
+}
+function closeRiderModal() { document.getElementById('riderModal').style.display = 'none'; }
+document.getElementById('riderModal').addEventListener('click', function(e) {
+  if (e.target === this) closeRiderModal();
+});
+
+function saveRider(e) {
+  e.preventDefault();
+  const msg = document.getElementById('riderFormMsg');
+  msg.textContent = 'Saving…';
+  msg.style.color = '#6B7280';
+  const body = {
+    id:             document.getElementById('riderId').value,
+    first_name:     document.getElementById('rnFirst').value.trim(),
+    last_name:      document.getElementById('rnLast').value.trim(),
+    phone:          document.getElementById('rnPhone').value.trim(),
+    email:          document.getElementById('rnEmail').value.trim(),
+    city:           document.getElementById('rnCity').value.trim(),
+    vehicle_type:   document.getElementById('rnVehicle').value,
+    vehicle_number: document.getElementById('rnVehicleNo').value.trim(),
+    password:       document.getElementById('rnPassword').value,
+    is_active:      parseInt(document.getElementById('rnStatus').value),
+    is_verified:    parseInt(document.getElementById('rnVerified').value),
+  };
+  fetch('php/save_rider.php', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then(r => r.json()).then(res => {
+    if (res.success) {
+      closeRiderModal();
+      loadRiders();
+      loadRiderMiniStats();
+    } else {
+      msg.textContent = res.message || 'Error saving rider.';
+      msg.style.color = '#EF4444';
+    }
+  }).catch(() => {
+    msg.textContent = 'Network error.';
+    msg.style.color = '#EF4444';
+  });
+}
 </script>
 </body>
 </html>

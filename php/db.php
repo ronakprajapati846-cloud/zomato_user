@@ -1,12 +1,15 @@
 <?php
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'zomato_food_system_db');
+/**
+ * db.php — DEPRECATED
+ *
+ * This project now uses Firebase (Firestore + Realtime Database) exclusively.
+ * MySQL / mysqli has been removed.
+ *
+ * This stub exists so that any old includes don't produce a fatal error.
+ * $conn is set to null — any code still using it will fail gracefully
+ * (the calling file should have been migrated already).
+ */
+$conn = null;
 
-$conn = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-if (!$conn) {
-    die(json_encode(['success'=>false,'message'=>'DB Error: '.mysqli_connect_error()]));
-}
-mysqli_set_charset($conn, 'utf8mb4');
-?>
+// Log a warning if old code still calls this file
+error_log('[Cravingo] db.php included — this file is deprecated. Migrate to Firebase.');

@@ -1,7 +1,7 @@
 <?php
 /**
  * save_contact.php
- * Saves user contact form submissions into Cloud Firestore ('contact_messages' collection).
+ * Saves user contact form submissions into Supabase table 'contact_messages'.
  */
 
 header('Content-Type: application/json');
@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-require_once __DIR__ . '/../php_firebase/firebase_order.php';
+require_once __DIR__ . '/../php/supabase.php';
 
 $raw  = file_get_contents('php://input');
 $data = json_decode($raw, true) ?: ($_POST ?: []);
@@ -32,27 +32,27 @@ if (!$name || !$email || !$message) {
 
 $msgId = 'MSG_' . time() . '_' . rand(100, 999);
 
-try {
-    $doc = firestoreSetDoc('contact_messages', $msgId, [
-        'id'         => $msgId,
-        'name'       => $name,
-        'email'      => $email,
-        'phone'      => $phone,
-        'subject'    => $subject,
-        'message'    => $message,
-        'status'     => 'unread',
-        'created_at' => date('c'),
-    ]);
+$res = supabaseSaveContactMessage([
+    'id'         => $msgId,
+    'name'       => $name,
+    'email'      => $email,
+    'phone'      => $phone,
+    'subject'    => $subject,
+    'message'    => $message,
+    'status'     => 'unread',
+    'created_at' => date('c'),
+]);
 
+if ($res['success']) {
     echo json_encode([
-        'success'         => true,
-        'message'         => 'Thank you! Your message has been received and saved.',
-        'id'              => $msgId,
-        'firestore_saved' => true
+        'success'        => true,
+        'message'        => 'Thank you! Your message has been received and saved in Supabase.',
+        'id'             => $msgId,
+        'supabase_saved' => true,
     ]);
-} catch (Throwable $e) {
+} else {
     echo json_encode([
         'success' => false,
-        'message' => 'Failed to save message: ' . $e->getMessage()
+        'message' => 'Failed to save message: ' . ($res['error'] ?? 'Unknown error'),
     ]);
 }

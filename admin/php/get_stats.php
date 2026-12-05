@@ -1,45 +1,70 @@
 <?php
+// admin/php/get_stats.php — Dashboard stats (local JSON + orders_data.json)
 header('Content-Type: application/json');
-require_once __DIR__.'/admin_auth.php';
+require_once __DIR__ . '/admin_auth.php';
 requireLogin();
-require_once __DIR__.'/../../php/db.php';
+require_once __DIR__ . '/../../php/local_store.php';
 
 $stats = [];
 
-// Total counts
-$stats['total_orders']      = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM orders"))['c'];
-$stats['total_users']       = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM users"))['c'];
-$stats['total_restaurants'] = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM restaurants"))['c'];
-$stats['total_riders']      = (int)mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM riders WHERE is_active=1"))['c'];
+// ── Riders ──────────────────────────────────────────────────
+$riders = localGetRiders();
+$stats['total_riders']    = count($riders);
+$stats['online_riders']   = count(array_filter($riders, function($r) {
+    if (isset($r['is_online']) && ($r['is_online'] === true || $r['is_online'] === 1 || $r['is_online'] === '1' || $r['is_online'] === 'true')) return true;
+    if (isset($r['is_available']) && ($r['is_available'] === true || $r['is_available'] === 1 || $r['is_available'] === '1' || $r['is_available'] === 'true')) return true;
+    if (!empty($r['status']) && in_array(strtolower(trim((string)$r['status'])), ['online','available','busy','on_delivery'], true)) return true;
+    return false;
+}));
+$stats['verified_riders'] = count(array_filter($riders, fn($r) => !empty($r['is_verified'])));
 
-// Revenue
-$rev = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COALESCE(SUM(total_amount),0) as r FROM orders WHERE status='delivered'"));
-$stats['total_revenue'] = number_format($rev['r'], 2);
+// ── Users & Restaurants ─────────────────────────────────────
+$stats['total_users']       = count(localGetUsers());
+$stats['total_restaurants'] = count(localGetRestaurants());
 
-// Orders by status
-$statusRes = mysqli_query($conn, "SELECT status, COUNT(*) as c FROM orders GROUP BY status");
-$stats['orders_by_status'] = [];
-while ($row = mysqli_fetch_assoc($statusRes)) {
-    $stats['orders_by_status'][$row['status']] = $row['c'];
+// ── Orders from orders_data.json ────────────────────────────
+$ordersFile = __DIR__ . '/../../php/orders_data.json';
+$allOrders  = [];
+if (file_exists($ordersFile)) {
+    $allOrders = json_decode(file_get_contents($ordersFile), true) ?: [];
 }
 
-// Recent 5 orders
-$recentRes = mysqli_query($conn, "SELECT o.*, r.name as restaurant_name 
-    FROM orders o 
-    LEFT JOIN restaurants r ON o.restaurant_id = r.id 
-    ORDER BY o.placed_at DESC LIMIT 5");
-$stats['recent_orders'] = [];
-while ($row = mysqli_fetch_assoc($recentRes)) {
-    $stats['recent_orders'][] = $row;
+$stats['total_orders'] = count($allOrders);
+$byStatus = [];
+$revenue  = 0.0;
+$activeDeliveries    = 0;
+$completedDeliveries = 0;
+
+foreach ($allOrders as $o) {
+    $s = $o['status'] ?? 'pending';
+    $byStatus[$s] = ($byStatus[$s] ?? 0) + 1;
+    if ($s === 'delivered') {
+        $revenue += (float)($o['total_amount'] ?? $o['grand_total'] ?? 0);
+        $completedDeliveries++;
+    }
+    if (in_array($s, ['rider_accepted','picked_up'], true)) {
+        $activeDeliveries++;
+    }
 }
 
-// Rider fleet stats
-$stats['online_riders']          = (int)mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM riders WHERE is_online=1 AND is_active=1"))['c'];
-$stats['offline_riders']         = (int)mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM riders WHERE is_online=0 AND is_active=1"))['c'];
-$stats['busy_riders']            = (int)mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(DISTINCT rider_id) as c FROM orders WHERE status IN ('rider_accepted','picked_up') AND rider_id IS NOT NULL"))['c'];
-$stats['active_deliveries']      = (int)mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM orders WHERE status IN ('rider_accepted','picked_up')"))['c'];
-$stats['completed_deliveries']   = (int)mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as c FROM orders WHERE status='delivered'"))['c'];
+$stats['orders_by_status']     = $byStatus;
+$stats['total_revenue']        = number_format($revenue, 2);
+$stats['active_deliveries']    = $activeDeliveries;
+$stats['completed_deliveries'] = $completedDeliveries;
 
-echo json_encode(['success' => true, 'data' => $stats]);
-mysqli_close($conn);
-?>
+// ── Recent 5 orders ─────────────────────────────────────────
+$sorted = $allOrders;
+usort($sorted, fn($a,$b) => strcmp(
+    $b['created_at'] ?? $b['placed_at'] ?? '',
+    $a['created_at'] ?? $a['placed_at'] ?? ''
+));
+$stats['recent_orders'] = array_map(fn($o) => [
+    'order_code'      => $o['order_code'] ?? $o['id'] ?? '',
+    'customer_name'   => $o['customer_name'] ?? $o['customer'] ?? 'Customer',
+    'total_amount'    => (float)($o['total_amount'] ?? $o['grand_total'] ?? 0),
+    'status'          => $o['status'] ?? 'pending',
+    'placed_at'       => $o['placed_at'] ?? $o['created_at'] ?? '',
+    'restaurant_name' => $o['restaurant_name'] ?? '',
+], array_slice($sorted, 0, 5));
+
+echo json_encode(['success' => true, 'source' => 'local', 'data' => $stats]);

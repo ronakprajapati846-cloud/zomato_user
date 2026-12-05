@@ -1,11 +1,17 @@
 <?php
+// php/get_user_orders.php — Fetch user orders from Supabase (PostgreSQL)
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
-require_once __DIR__.'/db.php';
+header('Access-Control-Allow-Credentials: true');
 
-// Phone number, user_id, or order code se orders fetch karo
+require_once __DIR__ . '/json_store.php';
+
+if (file_exists(__DIR__ . '/supabase.php')) {
+    @require_once __DIR__ . '/supabase.php';
+}
+
 $phone      = trim($_GET['phone']   ?? '');
-$user_id    = intval($_GET['user_id'] ?? 0);
+$user_id    = trim($_GET['user_id'] ?? '');
 $order_code = trim($_GET['code']    ?? '');
 
 if (!$phone && !$user_id && !$order_code) {
@@ -13,60 +19,132 @@ if (!$phone && !$user_id && !$order_code) {
     exit;
 }
 
-if ($order_code) {
-    $safe_code = mysqli_real_escape_string($conn, $order_code);
-    $where = "o.order_code = '$safe_code'";
-} elseif ($phone) {
-    // Normalize: strip spaces, dashes, and leading +91 / 0 to get 10-digit number
-    $digits_only = preg_replace('/[^0-9]/', '', $phone);
-    // Remove leading country code (91) if 12 digits, or leading 0 if 11 digits
-    if (strlen($digits_only) === 12 && substr($digits_only, 0, 2) === '91') {
-        $digits_only = substr($digits_only, 2);
-    } elseif (strlen($digits_only) === 11 && substr($digits_only, 0, 1) === '0') {
-        $digits_only = substr($digits_only, 1);
+$rawOrders = jsonGetUserOrders($user_id, $phone, $order_code);
+$ordersByCode = [];
+foreach ($rawOrders as $o) {
+    if (!is_array($o)) continue;
+    $c = (string)($o['order_code'] ?? $o['id'] ?? '');
+    if ($c !== '') $ordersByCode[$c] = $o;
+}
+
+if (function_exists('supabaseGetUserOrders')) {
+    try {
+        $sbOrders = supabaseGetUserOrders($user_id, $phone, $order_code);
+        if (is_array($sbOrders)) {
+            $statusPriority = [
+                'pending'          => 1,
+                'placed'           => 1,
+                'new'              => 1,
+                'hotel_accepted'   => 2,
+                'confirmed'        => 2,
+                'accepted'         => 2,
+                'preparing'        => 3,
+                'ready'            => 4,
+                'rider_accepted'   => 5,
+                'picked_up'        => 6,
+                'out_for_delivery' => 6,
+                'delivered'        => 7,
+                'cancelled'        => 8,
+                'rejected'         => 8,
+            ];
+
+            foreach ($sbOrders as $sd) {
+                if (!is_array($sd)) continue;
+                $c = (string)($sd['order_code'] ?? $sd['id'] ?? '');
+                if ($c === '') continue;
+
+                if (isset($ordersByCode[$c])) {
+                    $existing = $ordersByCode[$c];
+                    $sbStatus = strtolower((string)($sd['status'] ?? $sd['order_status'] ?? ''));
+                    $jsonStatus = strtolower((string)($existing['status'] ?? $existing['order_status'] ?? ''));
+
+                    $sbP = $statusPriority[$sbStatus] ?? 0;
+                    $jsonP = $statusPriority[$jsonStatus] ?? 0;
+
+                    $merged = array_merge($existing, $sd);
+
+                    if ($sbP >= $jsonP && $sbStatus !== '') {
+                        $merged['status'] = $sbStatus;
+                        $merged['order_status'] = $sbStatus;
+                    }
+
+                    if (!empty($sd['delivered_at'])) $merged['delivered_at'] = $sd['delivered_at'];
+                    if (!empty($sd['picked_up_at'])) $merged['picked_up_at'] = $sd['picked_up_at'];
+                    if (!empty($sd['rider_id']))     $merged['rider_id']     = $sd['rider_id'];
+                    if (!empty($sd['rider_name']))   $merged['rider_name']   = $sd['rider_name'];
+
+                    $ordersByCode[$c] = $merged;
+                } else {
+                    $ordersByCode[$c] = $sd;
+                }
+            }
+        }
+    } catch (Throwable $e) {}
+}
+
+$rawOrders = array_values($ordersByCode);
+
+function _mapOrder(array $doc): array {
+    $code = $doc['order_code'] ?? $doc['id'] ?? '';
+    $rawStatus = strtolower(trim((string)($doc['status'] ?? $doc['order_status'] ?? 'pending')));
+    $hotelStatus = strtolower(trim((string)($doc['hotelStatus'] ?? '')));
+
+    $hasDelivered = in_array($rawStatus, ['delivered', 'completed'], true) || in_array($hotelStatus, ['delivered'], true) || !empty($doc['delivered_at']);
+    $hasPickedUp  = in_array($rawStatus, ['picked_up', 'out_for_delivery'], true) || in_array($hotelStatus, ['picked_up'], true) || !empty($doc['picked_up_at']) || !empty($doc['picked_at']);
+    $hasRider     = in_array($rawStatus, ['rider_accepted', 'assigned'], true) || in_array($hotelStatus, ['rider_accepted'], true) || !empty($doc['rider_accepted_at']);
+
+    if ($hasDelivered) {
+        $trackingStatus = 'delivered';
+    } elseif ($hasPickedUp) {
+        $trackingStatus = 'picked_up';
+    } elseif ($hasRider || (!empty($doc['rider_id']) && in_array($rawStatus, ['ready', 'accepted', 'preparing', 'confirmed', 'hotel_accepted'], true))) {
+        $trackingStatus = 'picked_up';
+    } elseif ($rawStatus === 'ready' || $hotelStatus === 'ready') {
+        $trackingStatus = 'ready';
+    } elseif ($rawStatus === 'preparing' || $hotelStatus === 'preparing') {
+        $trackingStatus = 'preparing';
+    } elseif (in_array($rawStatus, ['hotel_accepted', 'confirmed', 'accepted'], true) || in_array($hotelStatus, ['accepted'], true) || !empty($doc['accepted_at'])) {
+        $trackingStatus = 'hotel_accepted';
+    } elseif (in_array($rawStatus, ['cancelled', 'rejected'], true) || in_array($hotelStatus, ['cancelled'], true)) {
+        $trackingStatus = 'cancelled';
+    } else {
+        $trackingStatus = 'pending';
     }
-    $safe_digits = mysqli_real_escape_string($conn, $digits_only);
-    // Match any stored format: exact, with +91, with spaces, etc.
-    $where = "(
-        REPLACE(REPLACE(REPLACE(o.customer_phone, ' ', ''), '+91', ''), '-', '') = '$safe_digits'
-        OR o.customer_phone = '" . mysqli_real_escape_string($conn, $phone) . "'
-    )";
-} else {
-    $where = "o.user_id = $user_id";
+    return [
+        'order_code'        => $code,
+        'order_id'          => $code,
+        'id'                => $code,
+        'status'            => $trackingStatus,
+        'order_status'      => $trackingStatus,
+        'raw_status'        => $rawStatus,
+        'total_amount'      => (float)($doc['total_amount'] ?? 0),
+        'subtotal'          => (float)($doc['subtotal'] ?? 0),
+        'delivery_fee'      => (float)($doc['delivery_fee'] ?? 40),
+        'tax_amount'        => (float)($doc['tax_amount'] ?? 0),
+        'restaurant_name'   => $doc['restaurant_name'] ?? 'Restaurant',
+        'customer_name'     => $doc['customer_name'] ?? '',
+        'customer_phone'    => $doc['customer_phone'] ?? '',
+        'delivery_address'  => $doc['delivery_address'] ?? $doc['customer_address'] ?? '',
+        'payment_method'    => $doc['payment_method'] ?? 'Cash on Delivery',
+        'payment_status'    => $doc['payment_status'] ?? 'pending',
+        'delivery_otp'      => $doc['delivery_otp'] ?? '',
+        'rider_name'        => $doc['rider_name'] ?? null,
+        'rider_phone'       => $doc['rider_phone'] ?? null,
+        'rider_id'          => $doc['rider_id'] ?? null,
+        'placed_at'         => $doc['placed_at'] ?? $doc['created_at'] ?? '',
+        'accepted_at'       => $doc['accepted_at'] ?? null,
+        'preparing_at'      => $doc['preparing_at'] ?? null,
+        'ready_at'          => $doc['ready_at'] ?? null,
+        'picked_at'         => $doc['picked_at'] ?? $doc['picked_up_at'] ?? null,
+        'delivered_at'      => $doc['delivered_at'] ?? null,
+        'items'             => is_array($doc['items'] ?? null) ? $doc['items'] : json_decode($doc['items'] ?? '[]', true),
+    ];
 }
 
-$sql = "SELECT o.id, o.order_code, o.customer_name, o.customer_phone,
-               o.delivery_address, o.total_amount, o.status, o.placed_at,
-               r.name AS restaurant_name,
-               CONCAT(rd.first_name, ' ', rd.last_name) AS rider_name,
-               rd.phone AS rider_phone
-        FROM orders o
-        LEFT JOIN restaurants r  ON r.id  = o.restaurant_id
-        LEFT JOIN riders      rd ON rd.id = o.rider_id
-        WHERE $where
-        ORDER BY o.placed_at DESC
-        LIMIT 50";
+$orders = array_map('_mapOrder', $rawOrders);
 
-$result = mysqli_query($conn, $sql);
-
-if (!$result) {
-    echo json_encode(['success' => false, 'message' => mysqli_error($conn)]);
-    exit;
-}
-
-$orders = [];
-while ($row = mysqli_fetch_assoc($result)) {
-    $items_res = mysqli_query($conn,
-        "SELECT item_name, quantity FROM order_items WHERE order_id = " . intval($row['id'])
-    );
-    $items = [];
-    while ($item = mysqli_fetch_assoc($items_res)) {
-        $items[] = $item;
-    }
-    $row['items'] = $items;
-    $orders[] = $row;
-}
-
-echo json_encode(['success' => true, 'orders' => $orders]);
-mysqli_close($conn);
-?>
+echo json_encode([
+    'success' => true,
+    'source'  => 'supabase',
+    'orders'  => $orders,
+]);

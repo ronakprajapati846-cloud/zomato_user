@@ -23,3 +23,42 @@ define('CASHFREE_SSL_VERIFY', false);
 
 // Base URL for user side redirects
 define('SITE_BASE_URL',       'http://localhost/zomato_user/zomato_user/user_side');
+
+/**
+ * Call Cashfree PG REST API.
+ * Returns [http_code, decoded_body, raw_body, curl_error].
+ */
+function cashfreeApi(string $method, string $path, ?array $payload = null): array
+{
+    $ch = curl_init(CASHFREE_BASE_URL . $path);
+    $headers = [
+        'Content-Type: application/json',
+        'x-api-version: '   . CASHFREE_API_VERSION,
+        'x-client-id: '     . CASHFREE_APP_ID,
+        'x-client-secret: ' . CASHFREE_SECRET_KEY,
+        'Accept: application/json',
+    ];
+    $opts = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST  => strtoupper($method),
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_SSL_VERIFYPEER => CASHFREE_SSL_VERIFY,
+        CURLOPT_SSL_VERIFYHOST => CASHFREE_SSL_VERIFY ? 2 : 0,
+        CURLOPT_TIMEOUT        => 25,
+    ];
+    if ($payload !== null) {
+        $opts[CURLOPT_POSTFIELDS] = json_encode($payload);
+    }
+    curl_setopt_array($ch, $opts);
+    $raw  = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err  = curl_error($ch);
+    curl_close($ch);
+
+    return [
+        'code'  => $code,
+        'body'  => json_decode((string) $raw, true),
+        'raw'   => $raw,
+        'error' => $err,
+    ];
+}

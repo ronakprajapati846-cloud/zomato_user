@@ -1,0 +1,26 @@
+{
+  "project_type": "XAMPP PHP 8 + Firebase Realtime Database + Cloud Firestore + MySQL (zomato_food_system_db). No npm/composer.",
+  "language": "PHP (server pages) + vanilla JS ES modules (Firebase SDK in <script type=module>)",
+  "build_system": "No build step. Files served directly by Apache on XAMPP. Edit files in place and refresh browser.",
+  "test_framework": "Manual browser testing via http://localhost/zomato_user/zomato_user/restaurant-order/",
+  "build_command": "N/A — no compilation needed",
+  "test_command": "Open each page in browser; check browser console for JS errors; confirm Firebase real-time updates appear",
+  "verification_instructions": "1. Open http://localhost/zomato_user/zomato_user/restaurant-order/index.php — login card renders, clicking Login goes to dashboard.php. 2. dashboard.php: stat cards load from Firebase RTDB orders node; accept/reject buttons POST to php/update_status.php; status persists. 3. menu.php: existing Firebase menu items show; Add Dish modal saves to restaurants/Pizza_Palace/menu; toggle and delete work. 4. earnings.php: cards show computed totals from orders in Firebase RTDB; no hardcoded fake amounts. 5. profile.php: form pre-fills from restaurants/Pizza_Palace in Firebase RTDB; Save pushes changes back. 6. php/get_orders.php: GET http://localhost/zomato_user/zomato_user/restaurant-order/php/get_orders.php returns JSON with success, orders, and stats object.",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "Windows XAMPP. Do NOT modify files outside c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\. Do NOT touch php/db.php (shared MySQL connection) or php_firebase/firebase_order.php (shared Firebase helper). No new npm packages, no new Composer packages. Firefox/Chrome DevTools JS console is the primary debugging tool.",
+  "contribution_requirements": "Preserve existing order IDs, Firebase paths (orders/, restaurants/), MySQL table names (orders, order_items, restaurants). All status transitions must go through existing update_status.php endpoint. update_status.php must NOT be modified (already correct).",
+  "key_patterns": "1. Every page links ../zomato-common.css and embeds its own <style> block. 2. CSS custom properties: --bg:#080a12, --panel:#0f1220, --panel2:#141826, --primary:#e23744, --primary2:#ff5b65 — override zomato-common.css defaults with these darker values in each page's :root. 3. Sidebar: 240px wide, .sidebar a.active has border-left:3px solid #e23744 plus rgba(226,55,68,0.12) background. 4. Firebase JS SDK: import from https://www.gstatic.com/firebasejs/10.8.0/ — firebase-app, firebase-database, firebase-firestore (used in dashboard and menu already). 5. Restaurant key: name.trim().replace(/[.#$[\\]\\/]/g,'').replace(/\\s+/g,'_') — default 'Pizza Palace' → 'Pizza_Palace'. 6. Firebase RTDB orders structure supports BOTH flat (orders/{pushId}) and nested (orders/{customerName}/{orderCode}) — dashboard.php already handles both. 7. PHP pages that need MySQL: require_once __DIR__ . '/../../php/db.php'. 8. update_status.php already syncs MySQL→Firebase→RTDB; only call it via fetch POST with {order_code, status}. 9. earnings.php and profile.php currently have hardcoded fake data — must be replaced with real Firebase RTDB reads. 10. menu.php modal lacks Edit functionality — add edit mode using same modal with pre-populated fields.",
+  "relevant_files": [
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\index.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\dashboard.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\menu.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\earnings.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\profile.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\php\\get_orders.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\php\\update_status.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\php\\db.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\php_firebase\\firebase_order.php",
+    "c:\\xampp\\htdocs\\zomato_user\\zomato_user\\zomato-common.css"
+  ],
+  "directory_structure": "restaurant-order/ — all panel pages (index, dashboard, menu, earnings, profile). restaurant-order/php/ — server-side API handlers (get_orders.php, update_status.php). php/ — shared DB connection (db.php, DO NOT MODIFY). php_firebase/ — shared Firebase helper (firebase_order.php, DO NOT MODIFY). zomato-common.css — root CSS with brand tokens (DO NOT MODIFY). user_side/ — customer-facing pages (DO NOT TOUCH)."
+}

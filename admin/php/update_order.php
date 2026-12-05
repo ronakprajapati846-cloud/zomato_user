@@ -1,50 +1,53 @@
 <?php
+// admin/php/update_order.php — Update order status from admin panel via Supabase and Local JSON store
 header('Content-Type: application/json');
-require_once __DIR__.'/admin_auth.php';
+require_once __DIR__ . '/admin_auth.php';
 requireLogin();
-require_once __DIR__.'/../../php/db.php';
+require_once __DIR__ . '/../../php/json_store.php';
 
-$data       = json_decode(file_get_contents('php://input'), true);
-$order_id   = intval($data['order_id'] ?? 0);
-$status     = trim($data['status'] ?? '');
-
-$allowed = ['pending','hotel_accepted','preparing','ready','rider_accepted','picked_up','delivered','rejected','cancelled'];
-if (!$order_id || !in_array($status, $allowed)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid data']); exit;
+if (file_exists(__DIR__ . '/../../php/supabase.php')) {
+    @require_once __DIR__ . '/../../php/supabase.php';
 }
 
-$extra = '';
-if ($status === 'hotel_accepted') $extra = ", accepted_at=NOW()";
-if ($status === 'preparing')      $extra = ", preparing_at=NOW()";
-if ($status === 'ready')          $extra = ", ready_at=NOW(), hotel_ready=1";
-if ($status === 'picked_up')      $extra = ", picked_at=NOW()";
-if ($status === 'delivered')      $extra = ", delivered_at=NOW()";
+$data     = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+$order_id = trim($data['order_id'] ?? $data['order_code'] ?? '');
+$status   = trim($data['status']   ?? '');
 
-$sql = "UPDATE orders SET status='".mysqli_real_escape_string($conn,$status)."'$extra WHERE id=$order_id";
-
-if (mysqli_query($conn, $sql)) {
-    // ── Sync to Cloud Firestore & Firebase ───────────────────
-    $fsSynced = false;
-    $fbPath = __DIR__ . '/../../php_firebase/firebase_order.php';
-    if (file_exists($fbPath)) {
-        require_once $fbPath;
-        $cres = mysqli_query($conn, "SELECT order_code FROM orders WHERE id=$order_id LIMIT 1");
-        if ($cres && ($crow = mysqli_fetch_assoc($cres))) {
-            $orderCode = $crow['order_code'];
-            try {
-                $syncRes = updateOrderStatusInFirebase($orderCode, $status);
-                $fsSynced = $syncRes['success'] ?? false;
-            } catch (Throwable $e) {}
-        }
-    }
-
-    echo json_encode([
-        'success'          => true,
-        'message'          => 'Status updated',
-        'firestore_synced' => $fsSynced
-    ]);
-} else {
-    echo json_encode(['success' => false, 'message' => mysqli_error($conn)]);
+$allowed = ['pending','hotel_accepted','preparing','ready','rider_accepted','picked_up','delivered','rejected','cancelled','confirmed'];
+if (!$order_id || !in_array($status, $allowed, true)) {
+    echo json_encode(['success' => false, 'message' => 'Invalid data']);
+    exit;
 }
-mysqli_close($conn);
+
+$extra = [];
+if ($status === 'delivered') {
+    $extra['hotelStatus'] = 'delivered';
+    $extra['delivered_at'] = date('c');
+    $extra['payment_status'] = 'paid';
+} elseif ($status === 'confirmed' || $status === 'hotel_accepted') {
+    $extra['hotelStatus'] = 'accepted';
+    $extra['accepted_at'] = date('c');
+    $extra['awaiting_restaurant_accept'] = false;
+    $extra['visible_to_rider'] = true;
+}
+
+// 1. Update in Local JSON store
+$jsonRes = jsonUpdateOrderStatus($order_id, $status, $extra);
+
+// 2. Update in Supabase
+$sbRes = null;
+if (function_exists('supabaseUpdateOrderStatus')) {
+    try {
+        $sbRes = supabaseUpdateOrderStatus($order_id, $status, $extra);
+    } catch (Throwable $e) {}
+}
+
+echo json_encode([
+    'success'         => true,
+    'message'         => "Order $order_id status updated to $status",
+    'order_code'      => $order_id,
+    'status'          => $status,
+    'json_synced'     => ($jsonRes['success'] ?? false),
+    'supabase_synced' => ($sbRes['success'] ?? false),
+]);
 ?>

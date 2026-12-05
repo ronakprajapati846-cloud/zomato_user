@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Upgrade index.php (login page) and get_orders.php (orders API). index.php already renders a good login page — enhance it to the exact dark spec (--bg:#080a12 background, sidebar-style nav, Inter/Plus Jakarta Sans from Google Fonts, brand gradient button). get_orders.php currently fetches only active orders without stats — add a stats object (total_today, pending, accepted, preparing, ready, completed_today, cancelled_today, revenue_today) computed from MySQL.",
+  "status": "completed",
+  "steps": [
+    "Step 1: Rewrite c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\index.php. Keep the same split-hero layout (left brand copy + right login card). Change background to #080a12. Add Google Fonts link for 'Inter' and 'Plus Jakarta Sans'. Set :root with --bg:#080a12, --panel:#0f1220, --panel2:#141826, --primary:#e23744, --primary2:#ff5b65. Nav: CRAVINGO logo (🍕 icon + text gradient), link back to user site, link to dashboard.php. Hero left: gradient heading, tagline, two CTA buttons (Go to Dashboard, Manage Menu). Login card: dark panel (#0f1220), email + password inputs, gradient Login button that navigates to dashboard.php on click (existing behavior), 'Remember me' checkbox, Register link. Stats strip: 4 stat blocks with same gradient numbers. Benefits grid: 4 cards with hover lift. All CSS embedded in <style> — do NOT modify ../zomato-common.css.",
+    "Step 2: Rewrite c:\\xampp\\htdocs\\zomato_user\\zomato_user\\restaurant-order\\php\\get_orders.php. Keep the existing require_once __DIR__.'/../../php/db.php' line. Add a stats query that runs one additional SELECT to count orders by status for today (WHERE DATE(placed_at) = CURDATE()) and compute revenue_today as SUM(total_amount) WHERE status IN ('delivered'). Keep the existing active-orders query (NOT IN delivered/cancelled/rejected) intact — do not break it. Also fetch all items for each order (existing logic). Return JSON: { success: true, orders: [...], stats: { total_today, pending, accepted, preparing, ready, completed_today, cancelled_today, revenue_today } }. Use parameterized queries (no raw concatenation of user input). No new dependencies."
+  ],
+  "acceptance_criteria": [
+    "index.php renders with dark #080a12 background, no white flash, CRAVINGO logo visible in nav",
+    "Login button navigates to dashboard.php",
+    "GET /restaurant-order/php/get_orders.php returns JSON with both 'orders' array and 'stats' object keys",
+    "stats.revenue_today is a number (not null) even when there are zero orders today",
+    "No PHP warnings in Apache error log for get_orders.php"
+  ],
+  "verification": [
+    "Open http://localhost/zomato_user/zomato_user/restaurant-order/index.php in browser — dark background, login card visible, no JS console errors",
+    "Click Login button — browser navigates to dashboard.php without 404",
+    "Open http://localhost/zomato_user/zomato_user/restaurant-order/php/get_orders.php — response is valid JSON with keys: success, orders, stats",
+    "Confirm stats object has keys: total_today, pending, accepted, preparing, ready, completed_today, cancelled_today, revenue_today"
+  ],
+  "blocked_reason": null,
+  "findings": "index.php: dark #080a12 bg, Inter+Plus Jakarta Sans fonts, CSS :root with --bg/--panel/--panel2/--primary/--primary2 vars, CRAVINGO gradient nav logo, hero split layout with gradient heading, login card with email+password+remember-me checkbox+gradient Login button that calls handleLogin()->dashboard.php, stats strip with gradient numbers, 4 benefit cards with hover-lift. get_orders.php: added stats query (SELECT COUNT+SUM per status WHERE DATE(placed_at)=CURDATE()) returning {total_today, pending, accepted, preparing, ready, completed_today, cancelled_today, revenue_today}; existing active-orders query and item fetch logic preserved unchanged; response JSON now: {success, orders, stats}. Both files pass `php -l` syntax check."
+}

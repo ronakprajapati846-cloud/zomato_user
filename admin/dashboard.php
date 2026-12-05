@@ -39,6 +39,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
   <nav class="sidebar-nav">
     <a href="dashboard.php" class="nav-link active"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></a>
     <a href="orders.php"    class="nav-link"><span class="nav-icon">🛵</span><span class="nav-text">Live Orders</span></a>
+    <a href="bookings.php"  class="nav-link"><span class="nav-icon">🪑</span><span class="nav-text">Table Bookings</span></a>
     <a href="users.php"     class="nav-link"><span class="nav-icon">👥</span><span class="nav-text">Customer CRM</span></a>
     <a href="restaurants.php" class="nav-link"><span class="nav-icon">🍴</span><span class="nav-text">Restaurants</span></a>
     <a href="riders.php"    class="nav-link"><span class="nav-icon">🏍️</span><span class="nav-text">Rider Fleet</span></a>
@@ -99,7 +100,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
     </div>
     <div class="stat-card">
       <div class="stat-icon purple">🏍️</div>
-      <div><div class="stat-num" id="totalRiders">—</div><div class="stat-label">Fleet Riders</div></div>
+      <div><div class="stat-num" id="totalRiders">—</div><div class="stat-label">Registered Riders</div></div>
     </div>
   </div>
 
@@ -128,7 +129,7 @@ $adminInitial = strtoupper(substr($adminName, 0, 1));
   <div class="stats-grid" id="riderStatsGrid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:8px;">
     <div class="stat-card">
       <div class="stat-icon purple">🏍️</div>
-      <div><div class="stat-num" id="riderTotal">—</div><div class="stat-label">Total Riders</div></div>
+      <div><div class="stat-num" id="riderTotal">—</div><div class="stat-label">Registered Riders</div></div>
     </div>
     <div class="stat-card">
       <div class="stat-icon green">🟢</div>
@@ -255,6 +256,7 @@ async function loadRiderStats() {
     const data = await res.json();
     if (data.success && data.data) {
       const d = data.data;
+      document.getElementById('totalRiders').textContent         = (d.total_riders ?? 0).toLocaleString();
       document.getElementById('riderTotal').textContent          = d.total_riders;
       document.getElementById('riderOnline').textContent         = d.online_riders;
       document.getElementById('riderOffline').textContent        = d.offline_riders;

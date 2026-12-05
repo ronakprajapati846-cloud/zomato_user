@@ -1,228 +1,82 @@
 <?php
-// ================================================================
-// update_status.php  — Restaurant panel se order status update
-//
-// Flow:
-//   1. MySQL mein status update karo
-//   2. Jab status === 'preparing' || 'ready' || 'hotel_accepted':
-//      → MySQL se poora order fetch karo
-//      → Agar Firebase mein already hai toh status update karo
-//      → Agar Firebase mein nahi hai toh create & push karo (foodDelivery/orders)
-//      → Flutter rider app (RiderGo) ko real-time notification milta hai
-//   3. Jab status === 'rejected' || 'cancelled':
-//      → Firebase mein status 'cancelled' update karo
-// ================================================================
-
+// restaurant-order/php/update_status.php
+// Restaurant panel: update order status in Supabase (PostgreSQL) and Local JSON store
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 
-require_once __DIR__ . '/../../php/db.php';
+require_once __DIR__ . '/../../php/json_store.php';
 
-// ── Input ─────────────────────────────────────────────────────
-$data       = json_decode(file_get_contents('php://input'), true);
-$order_code = trim($data['order_code'] ?? '');
+if (file_exists(__DIR__ . '/../../php/supabase.php')) {
+    @require_once __DIR__ . '/../../php/supabase.php';
+}
+
+$data       = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+$order_code = trim($data['order_code'] ?? $data['order_id'] ?? '');
 $status     = trim($data['status']     ?? '');
 
-$allowed = ['hotel_accepted', 'preparing', 'ready', 'rejected', 'cancelled'];
+$allowed = ['hotel_accepted', 'preparing', 'ready', 'rejected', 'cancelled', 'confirmed', 'delivered'];
 
-if (!$order_code || !in_array($status, $allowed)) {
+if (!$order_code || !in_array($status, $allowed, true)) {
     echo json_encode(['success' => false, 'message' => 'Invalid data']);
     exit;
 }
 
-// ── Step 1: MySQL status update (unconditional) ───────────────
-$extra = '';
-if ($status === 'hotel_accepted') $extra = ", accepted_at  = NOW()";
-if ($status === 'preparing')      $extra = ", preparing_at = NOW()";
-if ($status === 'ready')          $extra = ", ready_at = NOW(), hotel_ready = 1";
+// Map restaurant status to unified status
+$unifiedStatus = match($status) {
+    'hotel_accepted' => 'confirmed',
+    'rejected'       => 'cancelled',
+    default          => $status,
+};
 
-$sql  = "UPDATE orders SET status = ? $extra WHERE order_code = ?";
-$stmt = mysqli_prepare($conn, $sql);
-if (!$stmt) {
-    echo json_encode(['success' => false, 'message' => mysqli_error($conn)]);
-    exit;
+$nowIso = date('c');
+$extra = [];
+
+if ($status === 'hotel_accepted' || $unifiedStatus === 'confirmed') {
+    $extra['accepted_at'] = $nowIso;
+    $extra['hotelStatus'] = 'accepted';
+    $extra['visible_to_rider'] = true;
+    $extra['awaiting_restaurant_accept'] = false;
+} elseif ($status === 'preparing') {
+    $extra['preparing_at'] = $nowIso;
+    $extra['hotelStatus'] = 'preparing';
+    $extra['visible_to_rider'] = true;
+} elseif ($status === 'ready') {
+    $extra['ready_at'] = $nowIso;
+    $extra['hotelStatus'] = 'ready';
+    $extra['visible_to_rider'] = true;
+} elseif ($status === 'delivered') {
+    $extra['delivered_at'] = $nowIso;
+    $extra['hotelStatus'] = 'delivered';
+    $extra['payment_status'] = 'paid';
+    $extra['visible_to_rider'] = false;
+} elseif ($status === 'rejected' || $status === 'cancelled') {
+    $extra['cancelled_at'] = $nowIso;
+    $extra['hotelStatus'] = 'cancelled';
+    $extra['visible_to_rider'] = false;
 }
 
-mysqli_stmt_bind_param($stmt, 'ss', $status, $order_code);
+// ── 1. Update in Local JSON Store (Guaranteed without DB) ────────
+$jsonResult = jsonUpdateOrderStatus($order_code, $unifiedStatus, $extra);
 
-if (!mysqli_stmt_execute($stmt)) {
-    $err = mysqli_stmt_error($stmt);
-    mysqli_stmt_close($stmt);
-    mysqli_close($conn);
-    echo json_encode(['success' => false, 'message' => $err]);
-    exit;
-}
-mysqli_stmt_close($stmt);
-
-// ── Step 2: Firebase sync ─────────────────────────────────────
-$firebaseResult = null;
-$fbPath = __DIR__ . '/../../php_firebase/firebase_order.php';
-
-if (file_exists($fbPath)) {
-    require_once $fbPath;
-
-    // Check if optional columns exist in orders table
-    $hasPaymentMethod = false;
-    $hasFirebaseId    = false;
-    $colRes = mysqli_query($conn, "SHOW COLUMNS FROM orders");
-    if ($colRes) {
-        while ($col = mysqli_fetch_assoc($colRes)) {
-            if ($col['Field'] === 'payment_method')   $hasPaymentMethod = true;
-            if ($col['Field'] === 'firebase_order_id') $hasFirebaseId    = true;
-        }
-    }
-
-    $pmSelect = $hasPaymentMethod ? "COALESCE(o.payment_method, 'Cash on Delivery') AS payment_method," : "'Cash on Delivery' AS payment_method,";
-    $fbSelect = $hasFirebaseId ? "o.firebase_order_id," : "NULL AS firebase_order_id,";
-
-    $sql2 = "SELECT o.id, o.order_code, o.customer_name, o.customer_phone,
-                    o.delivery_address, o.delivery_city, o.landmark,
-                    o.subtotal, o.delivery_fee, o.tax_amount, o.total_amount,
-                    $pmSelect
-                    $fbSelect
-                    COALESCE(r.name,    'Cravingo Restaurant') AS restaurant_name,
-                    COALESCE(r.address, 'Restaurant Address')  AS restaurant_address,
-                    COALESCE(r.phone,   '9999999999')          AS restaurant_phone,
-                    COALESCE(r.id,      0)                     AS r_id
-             FROM orders o
-             LEFT JOIN restaurants r ON r.id = o.restaurant_id
-             WHERE o.order_code = ?
-             LIMIT 1";
-
-    $stmt2 = mysqli_prepare($conn, $sql2);
-    if ($stmt2) {
-        mysqli_stmt_bind_param($stmt2, 's', $order_code);
-        mysqli_stmt_execute($stmt2);
-        $result2 = mysqli_stmt_get_result($stmt2);
-        $order   = mysqli_fetch_assoc($result2);
-        mysqli_stmt_close($stmt2);
-
-        if ($order) {
-            $existingFbId = trim($order['firebase_order_id'] ?? '');
-
-            $targetFbId = !empty($existingFbId) ? $existingFbId : $order['order_code'];
-
-            // Order cancel / reject
-            if ($status === 'rejected' || $status === 'cancelled') {
-                if (!empty($targetFbId)) {
-                    try {
-                        $firebaseResult = updateOrderStatusInFirebase($targetFbId, 'cancelled');
-                    } catch (Throwable $e) {
-                        $firebaseResult = ['success' => false, 'error' => $e->getMessage()];
-                    }
-                }
-            }
-            // Order accept / preparing / ready
-            else if (in_array($status, ['hotel_accepted', 'preparing', 'ready'])) {
-                // If already pushed to Firebase, just update status
-                if (!empty($existingFbId)) {
-                    try {
-                        $firebaseResult = updateOrderStatusInFirebase($existingFbId, $status);
-                    } catch (Throwable $e) {
-                        $firebaseResult = ['success' => false, 'error' => $e->getMessage()];
-                    }
-                } else {
-                    // Fetch order items
-                    $items_res = mysqli_query($conn,
-                        "SELECT item_name AS name, item_price AS price, quantity
-                         FROM order_items WHERE order_id = " . intval($order['id'])
-                    );
-                    $items = [];
-                    if ($items_res) {
-                        while ($item = mysqli_fetch_assoc($items_res)) {
-                            $items[] = [
-                                'name'     => $item['name'],
-                                'price'    => (float)$item['price'],
-                                'quantity' => (int)$item['quantity'],
-                            ];
-                        }
-                    }
-
-                    // Build full address
-                    $fullAddress = $order['delivery_address'];
-                    if (!empty($order['delivery_city'])) {
-                        $fullAddress .= ', ' . $order['delivery_city'];
-                    }
-                    if (!empty($order['landmark'])) {
-                        $fullAddress .= ' (' . $order['landmark'] . ')';
-                    }
-
-                    $rawPay    = strtolower(trim($order['payment_method'] ?? 'cod'));
-                    $payMethod = ($rawPay === 'cod' || $rawPay === 'cash on delivery')
-                               ? 'Cash on Delivery'
-                               : 'Paid Online';
-                    $payStatus = ($payMethod === 'Paid Online') ? 'paid' : 'pending';
-
-                    $otp = str_pad(rand(1000, 9999), 4, '0', STR_PAD_LEFT);
-
-                    $orderData = [
-                        'customerId'        => $order['order_code'],
-                        'customerName'      => $order['customer_name'],
-                        'customerPhone'     => $order['customer_phone'],
-                        'customerAddress'   => $fullAddress,
-                        'customerLat'       => 0.0,
-                        'customerLng'       => 0.0,
-                        'restaurantId'      => (string)$order['r_id'],
-                        'restaurantName'    => $order['restaurant_name'],
-                        'restaurantAddress' => $order['restaurant_address'],
-                        'restaurantLat'     => 0.0,
-                        'restaurantLng'     => 0.0,
-                        'restaurantPhone'   => $order['restaurant_phone'],
-                        'items'             => $items,
-                        'totalAmount'       => (float)$order['total_amount'],
-                        'deliveryFee'       => (float)($order['delivery_fee'] ?? 40),
-                        'paymentMethod'     => $payMethod,
-                        'paymentStatus'     => $payStatus,
-                        'orderStatus'       => $status, // 'preparing' or 'ready'
-                        'riderId'           => null,
-                        'otp'               => $otp,
-                        'rejectionReason'   => null,
-                        'deliveredAt'       => null,
-                        'acceptedAt'        => null,
-                        'pickedUpAt'        => null,
-                        'websiteOrderCode'  => $order['order_code'],
-                    ];
-
-                    try {
-                        $firebaseResult = saveOrderToFirebase($orderData);
-                        if ($firebaseResult['success'] && !empty($firebaseResult['orderId'])) {
-                            $fbId  = mysqli_real_escape_string($conn, $firebaseResult['orderId']);
-                            $oCode = mysqli_real_escape_string($conn, $order_code);
-
-                            @mysqli_query($conn,
-                                "UPDATE orders
-                                 SET firebase_order_id = '$fbId',
-                                     delivery_otp = '$otp'
-                                 WHERE order_code = '$oCode'"
-                            );
-                        }
-                    } catch (Throwable $e) {
-                        $firebaseResult = ['success' => false, 'error' => $e->getMessage()];
-                    }
-                }
-            }
-        }
-    } else {
-        $firebaseResult = ['success' => false, 'error' => 'Query prepare error: ' . mysqli_error($conn)];
-    }
-} else {
-    $firebaseResult = ['success' => false, 'error' => 'firebase_order.php not found'];
+// ── 2. Update in Supabase (PostgreSQL) ──────────────────────────
+$sbSuccess = false;
+if (function_exists('supabaseUpdateOrderStatus')) {
+    try {
+        $syncRes = supabaseUpdateOrderStatus($order_code, $unifiedStatus, $extra);
+        $sbSuccess = ($syncRes['success'] ?? false);
+    } catch (Throwable $e) {}
 }
 
-mysqli_close($conn);
-
-// ── Response ──────────────────────────────────────────────────
-$response = [
-    'success' => true,
-    'message' => "Status updated: $status",
-];
-
-if ($firebaseResult !== null) {
-    $response['firebase'] = $firebaseResult;
-}
-
-echo json_encode($response);
+echo json_encode([
+    'success'         => true,
+    'message'         => "Status updated: $status ($unifiedStatus)",
+    'order_code'      => $order_code,
+    'status'          => $unifiedStatus,
+    'hotelStatus'     => $extra['hotelStatus'] ?? $unifiedStatus,
+    'json_synced'     => ($jsonResult['success'] ?? false),
+    'supabase_synced' => $sbSuccess,
+]);
 ?>

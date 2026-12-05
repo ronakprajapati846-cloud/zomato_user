@@ -1,0 +1,131 @@
+[
+    {
+        "id": "rev_7f3a91b2c4e5",
+        "order_code": "CBR20261029045746275",
+        "restaurant_name": "Pizza Palace",
+        "restaurant_id": "demo_pizza_palace",
+        "customer_name": "Ronak lakhtariya",
+        "customer_phone": "9016709104",
+        "rider_name": "Ronak prajapati",
+        "payment_method": "Cashfree (Upi)",
+        "payment_status": "paid",
+        "food_rating": 5,
+        "delivery_rating": 5,
+        "rating": 5,
+        "review_title": "",
+        "review_text": "good  food",
+        "tags": [
+            "Delicious Food"
+        ],
+        "items": [
+            {
+                "name": "Dhosa",
+                "price": 120,
+                "quantity": 1,
+                "item_name": "Dhosa",
+                "item_price": 120
+            }
+        ],
+        "restaurant_reply": "Thank you so much Ronak for your wonderful review! We are delighted you loved the Dhosa! ❤️",
+        "replied_at": "2026-10-31T07:24:36+01:00",
+        "created_at": "2026-10-31T07:23:53+01:00",
+        "updated_at": "2026-10-31T07:23:53+01:00"
+    },
+    {
+        "id": "rev_1a8c43d9e2f1",
+        "order_code": "CBR20261028181948797",
+        "restaurant_name": "Pizza Palace",
+        "restaurant_id": "demo_pizza_palace",
+        "customer_name": "Aarav Sharma",
+        "customer_phone": "9820123456",
+        "rider_name": "Ronak prajapati",
+        "food_rating": 5,
+        "delivery_rating": 4,
+        "rating": 5,
+        "review_title": "Best pizza in town!",
+        "review_text": "The cheese burst crust was loaded and super cheesy. Will definitely order again this weekend!",
+        "tags": [
+            "Cheesy & Rich",
+            "Hot & Fresh",
+            "Great Value"
+        ],
+        "items": [
+            {
+                "name": "Margherita Supreme Pizza",
+                "price": 299,
+                "quantity": 1
+            }
+        ],
+        "restaurant_reply": null,
+        "replied_at": null,
+        "created_at": "2026-10-28T19:10:00+00:00",
+        "updated_at": "2026-10-28T19:10:00+00:00"
+    },
+    {
+        "id": "rev_5c9d24e1b8a3",
+        "order_code": "CBR20261027142011452",
+        "restaurant_name": "Pizza Palace",
+        "restaurant_id": "demo_pizza_palace",
+        "customer_name": "Pooja Patel",
+        "customer_phone": "9876543210",
+        "rider_name": "Ronak prajapati",
+        "food_rating": 4,
+        "delivery_rating": 5,
+        "rating": 4,
+        "review_title": "Good taste, on-time delivery",
+        "review_text": "Delivery was very fast and driver called upon arrival. Garlic bread was very good, pasta could use a bit more spice.",
+        "tags": [
+            "Fast Delivery",
+            "Tasty Food"
+        ],
+        "items": [
+            {
+                "name": "Garlic Breadsticks",
+                "price": 149,
+                "quantity": 1
+            },
+            {
+                "name": "Cheesy Penne Pasta",
+                "price": 220,
+                "quantity": 1
+            }
+        ],
+        "restaurant_reply": "Thanks for your valuable feedback Pooja! We will make sure to spice up the pasta next time. Enjoy your meals!",
+        "replied_at": "2026-10-27T15:00:00+00:00",
+        "created_at": "2026-10-27T14:45:00+00:00",
+        "updated_at": "2026-10-27T15:00:00+00:00"
+    },
+    {
+        "id": "rev_4fd7b6d854c0",
+        "order_code": "CBR20261031125130906",
+        "restaurant_name": "Pizza Palace",
+        "restaurant_id": "demo_pizza_palace",
+        "customer_name": "Ronak lakhtariya",
+        "customer_phone": "",
+        "rider_name": null,
+        "payment_method": "Cash on Delivery",
+        "payment_status": "paid",
+        "food_rating": 5,
+        "delivery_rating": 5,
+        "rating": 5,
+        "review_title": "",
+        "review_text": "very fast services",
+        "tags": [
+            "Delicious Food",
+            "Hot & Fresh"
+        ],
+        "items": [
+            {
+                "name": "Masala Dosa",
+                "price": 130,
+                "quantity": 2,
+                "item_name": "Masala Dosa",
+                "item_price": 130
+            }
+        ],
+        "restaurant_reply": null,
+        "replied_at": null,
+        "created_at": "2026-10-31T12:58:32+01:00",
+        "updated_at": "2026-10-31T12:58:32+01:00"
+    }
+]

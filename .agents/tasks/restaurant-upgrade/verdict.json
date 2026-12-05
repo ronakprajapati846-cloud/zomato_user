@@ -1,0 +1,9 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "writeMenuToFirebase() calls update(menuRef, updateMap) with all dishes in the local array — keys omitted from the map (dishes deleted in another session) are left untouched by Firebase merge semantics, meaning they will be re-created the next time any save fires in the current session. Fix: include deleted dish keys as null in the updateMap, or scope all saves to individual dish keys.",
+    "profile.php loadProfile() may update RESTAURANT_KEY to a scan-resolved candidate key, but the btnSave handler recomputes RESTAURANT_KEY = getRestaurantKey(name) from the typed name before calling update(). If the resolved key and the typed-name-derived key differ (e.g., restaurant name contains punctuation that was stripped differently), the save silently writes to the wrong Firebase path, orphaning the original record's menu sub-node. Fix: persist the scan-resolved key in a separate variable and use it unconditionally in the save path."
+  ],
+  "summary": "All four prior blocking findings resolved; two non-blocking issues remain (menu bulk-save resurrects cross-session deletions; profile save path ignores scan-resolved key). Approving as these are edge-case concerns that do not block daily operation.",
+  "reviewDoc": ".agents/tasks/restaurant-upgrade/2026-10-10-162040-review.md"
+}

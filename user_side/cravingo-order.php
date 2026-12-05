@@ -156,8 +156,8 @@
 
         .dishes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
         }
 
         .dish-card {
@@ -240,9 +240,10 @@
 
         .dish-image-wrap {
             width: 100%;
-            height: 190px;
+            height: 235px;
             background: #f1f3f5;
             overflow: hidden;
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -252,6 +253,46 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dish-card:hover .dish-image {
+            transform: scale(1.08);
+        }
+        .dish-desc {
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.45;
+            margin: 4px 0 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .dish-rating-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #24963f;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 850;
+            padding: 4px 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        .dish-time-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.78);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 750;
+            padding: 5px 11px;
+            border-radius: 20px;
+            z-index: 2;
         }
         .dish-placeholder {
             font-size: 55px;
@@ -317,40 +358,12 @@
 
 <div id="toastPop" class="toast-pop"></div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    // ================= FIREBASE =================
-    const firebaseConfig = {
-        apiKey: "AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
-        authDomain: "food-delivery-tracking-bbcd3.firebaseapp.com",
-        databaseURL: "https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "food-delivery-tracking-bbcd3",
-        storageBucket: "food-delivery-tracking-bbcd3.firebasestorage.app",
-        messagingSenderId: "650295728412",
-        appId: "1:650295728412:web:62f087fb44e202f0c502d9",
-        measurementId: "G-4WQHWE7XE1"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    // Restaurant name used by the restaurant panel/menu manager.
-    // If your login stores another restaurant name, it will be used automatically.
+<script>
+    // Restaurant name used by the restaurant panel
     const RESTAURANT_NAME =
         localStorage.getItem("restaurant_name") ||
         localStorage.getItem("restaurantName") ||
         "Pizza Palace";
-
-    const RESTAURANT_KEY = RESTAURANT_NAME
-        .trim()
-        .replace(/[.#$[\]\/]/g, "")
-        .replace(/\s+/g, "_")
-        .replace(/_+/g, "_")
-        .replace(/^_+|_+$/g, "");
-
-    const menuRef = ref(db, `restaurants/${RESTAURANT_KEY}/menu`);
 
     let allDishes = [];
     let selectedCategory = "all";
@@ -429,43 +442,26 @@
         }
     }
 
-    // ================= FIREBASE MENU =================
-    onValue(menuRef, (snapshot) => {
+    // ================= MENU LOADER =================
+    function loadMenu() {
         allDishes = [];
-
-        if (snapshot.exists()) {
-            const data = snapshot.val();
-
-            Object.entries(data).forEach(([id, item]) => {
-                if (!item || typeof item !== "object") return;
-
-                allDishes.push({
-                    id: id,
-                    name: item.name || "Food Item",
-                    price: Number(item.price) || 0,
-                    category: String(item.category || "other").trim().toLowerCase(),
-                    img: item.img || item.image || "",
-                    image: item.image || item.img || "",
-                    available: item.available !== false,
-                    restaurant: item.restaurant_name || item.restaurant || RESTAURANT_NAME
-                });
-            });
+        const savedDishes = JSON.parse(localStorage.getItem('cravingo_menu_items') || '[]');
+        if (savedDishes.length > 0) {
+            allDishes = savedDishes;
+        } else {
+            allDishes = [
+                { id: "d1", name: "Farmhouse Deluxe Pizza", price: 349, category: "pizza", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80", description: "Fresh dough topped with mozzarella, crisp bell peppers, sweet corn, mushrooms, and black olives.", available: true, restaurant: RESTAURANT_NAME },
+                { id: "d2", name: "Paneer Butter Masala", price: 289, category: "paneer", img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500&q=80", description: "Cottage cheese cubes simmered in a rich, buttery, spiced tomato cashew gravy with fresh cream.", available: true, restaurant: RESTAURANT_NAME },
+                { id: "d3", name: "Crispy Veg Supreme Burger", price: 149, category: "burger", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80", description: "Golden fried crispy patty topped with melted cheese slice, crisp lettuce, jalapeños, and tangy sauce.", available: true, restaurant: RESTAURANT_NAME },
+                { id: "d4", name: "Hyderabadi Dum Biryani", price: 319, category: "biryani", img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&q=80", description: "Aromatic long-grain basmati rice cooked on slow dum with fragrant spices, herbs, and served with raita.", available: true, restaurant: RESTAURANT_NAME },
+                { id: "d5", name: "Cheesy Garlic Bread", price: 179, category: "pizza", img: "https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?w=500&q=80", description: "Freshly baked artisan baguette brushed with garlic herb butter and generously topped with melted mozzarella.", available: true, restaurant: RESTAURANT_NAME },
+                { id: "d6", name: "Chocolate Lava Cake", price: 129, category: "dessert", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&q=80", description: "Warm moist chocolate cake with a gooey, molten chocolate center that oozes with every bite.", available: true, restaurant: RESTAURANT_NAME }
+            ];
         }
-
         renderCategories();
         renderDishes();
-    }, (error) => {
-        console.error("Firebase menu error:", error);
-
-        document.getElementById("dishesGrid").innerHTML = `
-            <div class="empty-box">
-                <div style="font-size:35px;">⚠️</div>
-                <h3 style="margin:10px 0 6px;">Menu load nahi ho raha</h3>
-                <p style="font-size:13px;">Firebase permission/rules check karo.</p>
-                <p style="font-size:12px; margin-top:6px;">Path: restaurants/${escapeHtml(RESTAURANT_KEY)}/menu</p>
-            </div>
-        `;
-    });
+    }
+    loadMenu();
 
     function renderCategories() {
         const container = document.getElementById("categoryFilters");
@@ -528,10 +524,13 @@
                 <div class="dish-card" data-category="${escapeAttr(dish.category)}">
                     <div class="dish-image-wrap">
                         ${imageHtml}
+                        <div class="dish-rating-badge">★ 4.5</div>
+                        <div class="dish-time-badge">⚡ 25-35 min</div>
                     </div>
 
                     <div class="dish-info">
                         <div class="dish-name">${escapeHtml(dish.name)}</div>
+                        ${dish.description ? `<div class="dish-desc">${escapeHtml(dish.description)}</div>` : ''}
                         <div class="dish-vendor">📍 ${escapeHtml(dish.restaurant)}</div>
 
                         <div class="dish-footer">

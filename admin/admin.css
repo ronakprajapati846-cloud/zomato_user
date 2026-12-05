@@ -305,11 +305,13 @@ a { text-decoration: none; color: inherit; }
   letter-spacing: 0.3px;
 }
 .badge.pending        { background: #FEF3C7; color: #92400E; }
+.badge.confirmed, .badge.hotel_accepted { background: #EDE9FE; color: #5B21B6; }
 .badge.preparing      { background: #DBEAFE; color: #1E40AF; }
-.badge.hotel_accepted { background: #EDE9FE; color: #5B21B6; }
 .badge.ready          { background: #CFFAFE; color: #164E63; }
+.badge.rider_accepted { background: #E0E7FF; color: #3730A3; }
+.badge.picked_up      { background: #E0F2FE; color: #0369A1; }
 .badge.delivered      { background: #DCFCE7; color: #166534; }
-.badge.cancelled      { background: #FEE2E2; color: #991B1B; }
+.badge.cancelled, .badge.rejected { background: #FEE2E2; color: #991B1B; }
 .badge.open, .badge.active   { background: #DCFCE7; color: #166534; }
 .badge.closed, .badge.inactive { background: #F1F5F9; color: #64748B; }
 .badge.paid           { background: #DCFCE7; color: #166534; }

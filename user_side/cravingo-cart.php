@@ -2244,6 +2244,14 @@ async function placeOrder() {
         total_amount: grandTotal,
         payment_method: selectedPayment,
         status: "pending",
+        orderStatus: "pending",
+        order_status: "pending",
+        orderId: orderCode,
+        restaurantName: restaurantName,
+        visibleToRider: false,
+        awaitingRestaurantAccept: true,
+        riderId: "",
+        rider_id: "",
         restaurant_name: restaurantName,
         placed_at: now,
         created_at: now,
@@ -2286,6 +2294,13 @@ async function placeOrder() {
             grand_total: Number(grandTotal),
             payment_method: String(selectedPayment),
             status: "pending",
+            orderStatus: "pending",
+            order_status: "pending",
+            visibleToRider: false,
+            awaitingRestaurantAccept: true,
+            riderId: "",
+            rider_id: "",
+            restaurantName: String(restaurantName),
             restaurant_name: String(restaurantName),
             placed_at: now,
             created_at: now,
@@ -2318,6 +2333,7 @@ async function placeOrder() {
             const firebasePath = `orders/${customerKey}/${orderCode}`;
             await set(ref(rtdb, firebasePath), orderData);
             await set(ref(rtdb, `orders/${orderCode}`), orderData);
+            await set(ref(rtdb, `foodDelivery/orders/${orderCode}`), orderData);
             console.log("✅ Order saved to Realtime Database:", firebasePath);
         } catch (rtErr) {
             console.warn("Realtime Database note:", rtErr);
@@ -2428,6 +2444,9 @@ async function _initCashfreePayment(orderParams) {
                 payment   : "cashfree",
                 coupon    : orderParams.appliedCouponCode,
                 discount  : orderParams.discountAmount,
+                tax           : orderParams.tax,
+                delivery_fee  : orderParams.deliveryFee,
+                packaging_fee : orderParams.packagingFee,
             })
         });
 
@@ -2438,113 +2457,53 @@ async function _initCashfreePayment(orderParams) {
 
         const localOrderCode = localOrder.order_code;
 
-        // Step 2: Request Cashfree Payment Session from backend
-        if (btn) btn.innerHTML = `<span>Opening Cashfree Secure Modal... ⚡</span>`;
+        if (btn) btn.innerHTML = `<span>Opening Cashfree Payment Page... ⚡</span>`;
 
         const cfOrderResp = await fetch("../cashfree/create-order.php", {
             method : "POST",
             headers: { "Content-Type": "application/json" },
             body   : JSON.stringify({
-                local_order_code: localOrderCode
+                local_order_code: localOrderCode,
+                amount: Number(orderParams.grandTotal || 0),
+                customer_name: orderParams.name || "",
+                customer_phone: orderParams.phone || ""
             })
         });
 
         const cfOrderData = await cfOrderResp.json();
+        if (cfOrderData.already_paid && cfOrderData.success) {
+            window.location.href = "order.php?code=" + encodeURIComponent(localOrderCode) + "&payment=cashfree_paid";
+            return;
+        }
         if (!cfOrderData.success || !cfOrderData.payment_session_id) {
             throw new Error(cfOrderData.message || "Could not generate Cashfree payment session");
         }
 
-        // Step 3: Initialize Cashfree JS SDK and open checkout modal
+        localStorage.setItem("cravingo_last_order", JSON.stringify({
+            order_code: localOrderCode,
+            total: orderParams.grandTotal,
+            restaurant: orderParams.restaurantName,
+            customer: orderParams.name,
+            address: orderParams.address,
+            payment: "cashfree"
+        }));
+
         const cashfree = Cashfree({
-            mode: "sandbox"
+            mode: "<?php echo CASHFREE_MODE; ?>"
         });
 
         const checkoutOptions = {
             paymentSessionId: cfOrderData.payment_session_id,
-            redirectTarget: "_modal"
+            redirectTarget: "_self"
         };
 
-        cashfree.checkout(checkoutOptions).then(async function(result) {
-            if (result.error) {
+        cashfree.checkout(checkoutOptions).then(function(result) {
+            if (result && result.error) {
                 console.error("[Cashfree Checkout Error]", result.error);
                 showToast("⚠️ " + (result.error.message || "Payment cancelled or failed."));
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = `<span>Pay via Cashfree • Instant Checkout</span>`;
-                }
-                return;
-            }
-
-            // Step 4: Verify payment status on backend
-            showToast("⏳ Verifying payment with Cashfree...");
-            try {
-                const verifyResp = await fetch("../cashfree/verify-payment.php", {
-                    method : "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body   : JSON.stringify({
-                        cf_order_id     : cfOrderData.cf_order_id,
-                        local_order_code: localOrderCode
-                    })
-                });
-                const verifyData = await verifyResp.json();
-
-                if (verifyData.success && verifyData.payment_status === "paid") {
-                    // Also update Firestore order
-                    try {
-                        const fsOrderData = {
-                            order_code: String(localOrderCode),
-                            orderId: String(localOrderCode),
-                            customer_name: String(orderParams.name),
-                            customer_phone: String(orderParams.phone),
-                            delivery_address: String(orderParams.address || ""),
-                            delivery_city: String(orderParams.city || ""),
-                            items: orderParams.orderItems,
-                            total_amount: Number(orderParams.grandTotal),
-                            payment_method: "Cashfree",
-                            payment_status: "paid",
-                            status: "pending",
-                            restaurant_name: String(orderParams.restaurantName),
-                            placed_at: orderParams.now,
-                        };
-                        await setDoc(doc(firestoreDb, "orders", localOrderCode), fsOrderData);
-                    } catch (e) {
-                        console.warn("Firestore sync warning:", e);
-                    }
-
-                    // Payment verified! Clear cart
-                    localStorage.removeItem("cravingo_cart");
-                    localStorage.removeItem("zomatoCart");
-                    localStorage.setItem("lastPlacedOrder", JSON.stringify({
-                        order_code: localOrderCode,
-                        customer_name: orderParams.name,
-                        customer_phone: orderParams.phone,
-                        delivery_address: orderParams.address,
-                        total_amount: orderParams.grandTotal,
-                        payment_method: "Cashfree",
-                        payment_status: "paid",
-                        placed_at: orderParams.now
-                    }));
-
-                    document.getElementById("modalOrderCode").textContent    = "#" + localOrderCode;
-                    document.getElementById("modalCustomerName").textContent = orderParams.name;
-                    document.getElementById("modalGrandTotal").textContent   = "₹" + orderParams.grandTotal;
-
-                    const modal = document.getElementById("orderSuccessModal");
-                    if (modal) modal.classList.add("active");
-                    showToast("🎉 Cashfree payment verified! Order confirmed.");
-                } else {
-                    showToast("⚠️ Payment not confirmed yet. Status: " + (verifyData.message || "Pending"));
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.innerHTML = `<span>Retry Cashfree Payment • ₹${orderParams.grandTotal}</span>`;
-                    }
-                }
-            } catch (vErr) {
-                console.error("Verification error:", vErr);
-                showToast("⚠️ Network issue while verifying payment.");
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = `<span>Retry Cashfree Payment • ₹${orderParams.grandTotal}</span>`;
                 }
             }
         });

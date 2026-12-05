@@ -379,6 +379,9 @@ function _createLocalOrder(paymentMethod) {
             payment   : paymentMethod,
             discount  : data.discount || 0,
             coupon    : data.coupon   || '',
+            tax           : data.tax || 0,
+            delivery_fee  : data.delivery_fee || 40,
+            packaging_fee : data.packaging || 10,
         })
     }).then(r => r.json());
 }
@@ -433,59 +436,44 @@ function initCashfreeFlow() {
             return fetch('../cashfree/create-order.php', {
                 method : 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body   : JSON.stringify({ local_order_code: res.order_code })
+                body   : JSON.stringify({
+                    local_order_code: res.order_code,
+                    amount: Number(data.grand || res.total_amount || 0),
+                    customer_name: data.customer || '',
+                    customer_phone: data.phone || ''
+                })
             })
             .then(r => r.json())
             .then(cfRes => {
-                document.getElementById('loadingOverlay').classList.remove('show');
+                if (cfRes.already_paid && cfRes.success) {
+                    _clearCart();
+                    window.location.href = 'order.php?code=' + encodeURIComponent(res.order_code) + '&payment=cashfree_paid';
+                    return;
+                }
 
                 if (!cfRes.success || !cfRes.payment_session_id) {
+                    document.getElementById('loadingOverlay').classList.remove('show');
                     btn.disabled = false;
                     alert('❌ Cashfree error: ' + (cfRes.message || 'Could not initiate payment session.'));
                     return;
                 }
 
-                // 3. Launch Cashfree Modal Checkout
-                const cashfree = Cashfree({ mode: "sandbox" });
+                // Open Cashfree hosted payment page (modal fails on local HTTP).
+                const cashfree = Cashfree({ mode: "<?php echo CASHFREE_MODE; ?>" });
+                document.querySelector('.loading-text').textContent = 'Opening Cashfree payment page…';
                 cashfree.checkout({
                     paymentSessionId: cfRes.payment_session_id,
-                    redirectTarget: "_modal"
+                    redirectTarget: "_self"
                 }).then(result => {
-                    if (result.error) {
+                    if (result && result.error) {
+                        document.getElementById('loadingOverlay').classList.remove('show');
                         btn.disabled = false;
                         alert('⚠️ Payment cancelled or failed: ' + (result.error.message || 'Try again'));
-                        return;
                     }
-
-                    // 4. Verify payment with backend
-                    document.getElementById('loadingOverlay').classList.add('show');
-                    document.querySelector('.loading-text').textContent = 'Confirming payment…';
-                    document.querySelector('.loading-sub').textContent  = 'Verifying with Cashfree 🔒';
-
-                    fetch('../cashfree/verify-payment.php', {
-                        method : 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body   : JSON.stringify({
-                            cf_order_id     : cfRes.cf_order_id,
-                            local_order_code: res.order_code,
-                        })
-                    })
-                    .then(r => r.json())
-                    .then(vRes => {
-                        document.getElementById('loadingOverlay').classList.remove('show');
-                        if (vRes.success && vRes.payment_status === 'paid') {
-                            _clearCart();
-                            window.location.href = 'order.php?code=' + encodeURIComponent(res.order_code) + '&payment=cashfree_paid';
-                        } else {
-                            btn.disabled = false;
-                            alert('⚠️ Payment not confirmed: ' + (vRes.message || 'Please contact support.'));
-                        }
-                    })
-                    .catch(() => {
-                        document.getElementById('loadingOverlay').classList.remove('show');
-                        btn.disabled = false;
-                        alert('⚠️ Network error during payment verification. Please check your order status.');
-                    });
+                }).catch(err => {
+                    document.getElementById('loadingOverlay').classList.remove('show');
+                    btn.disabled = false;
+                    alert('⚠️ Could not open Cashfree: ' + (err.message || 'Try again'));
                 });
             });
         })

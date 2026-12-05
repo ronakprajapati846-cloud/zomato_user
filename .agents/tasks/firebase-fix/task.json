@@ -1,0 +1,7 @@
+{
+  "task_id": "task-firebase-fix",
+  "task_description": "Fix all Firebase/Firestore data saving in the Cravingo PHP food delivery website. Root cause: php_firebase/firebase_order.php does not exist, causing silent failure of all Firebase operations across 13+ files. Fix also includes a signup file markdown fence bug, a wrong order status value, checkout session pre-fill, rider join in order query, dining bookings security, PayPal column migration, and service-account file protection.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

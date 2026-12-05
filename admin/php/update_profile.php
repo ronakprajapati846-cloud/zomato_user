@@ -19,29 +19,45 @@ if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-$avatarPath = $_SESSION['admin_avatar'] ?? '';
+$currentProfile = getAdminProfile();
+$avatarPath = $currentProfile['avatar'] ?? '';
 
 // Handle photo upload
 if (!empty($_FILES['profile_photo']['name'])) {
     $file     = $_FILES['profile_photo'];
-    $allowed  = ['image/jpeg', 'image/png', 'image/gif'];
-    $maxBytes = 2 * 1024 * 1024; // 2 MB
+    $allowed  = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    $maxBytes = 5 * 1024 * 1024; // 5 MB
 
     if ($file['error'] !== UPLOAD_ERR_OK) {
         echo json_encode(['success' => false, 'message' => 'Upload error code: ' . $file['error']]);
         exit;
     }
-    if (!in_array($file['type'], $allowed)) {
-        echo json_encode(['success' => false, 'message' => 'Only JPG, PNG, or GIF images are allowed.']);
+    
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    $validExts = ['jpeg', 'jpg', 'png', 'gif', 'webp'];
+    if (!in_array($ext, $validExts)) {
+        echo json_encode(['success' => false, 'message' => 'Only JPG, PNG, GIF, or WEBP images are allowed.']);
         exit;
     }
     if ($file['size'] > $maxBytes) {
-        echo json_encode(['success' => false, 'message' => 'File too large. Maximum 2 MB allowed.']);
+        echo json_encode(['success' => false, 'message' => 'File too large. Maximum 5 MB allowed.']);
         exit;
     }
 
-    $ext      = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    $savePath = __DIR__ . '/../../images/admin_avatar.' . $ext;
+    $imagesDir = getAdminImagesDir();
+    if (!is_dir($imagesDir)) {
+        @mkdir($imagesDir, 0777, true);
+    }
+
+    // Clean up any other existing admin_avatar extensions so we don't have orphan files
+    foreach ($validExts as $oldExt) {
+        $oldFile = $imagesDir . '/admin_avatar.' . $oldExt;
+        if (file_exists($oldFile)) {
+            @unlink($oldFile);
+        }
+    }
+
+    $savePath = $imagesDir . '/admin_avatar.' . $ext;
     if (!move_uploaded_file($file['tmp_name'], $savePath)) {
         echo json_encode(['success' => false, 'message' => 'Could not save uploaded file.']);
         exit;
@@ -49,10 +65,25 @@ if (!empty($_FILES['profile_photo']['name'])) {
     $avatarPath = '../images/admin_avatar.' . $ext;
 }
 
+// Save persistently to admin_profile.json
+$saved = saveAdminProfile([
+    'name'   => $name,
+    'email'  => $email,
+    'avatar' => $avatarPath
+]);
+
+$avatarUrlWithVersion = getAdminAvatarUrl();
+
 // Update session
 $_SESSION['admin_name']   = $name;
 $_SESSION['admin_email']  = $email;
-$_SESSION['admin_avatar'] = $avatarPath;
+$_SESSION['admin_avatar'] = $avatarUrlWithVersion;
 
-echo json_encode(['success' => true, 'message' => 'Profile updated.', 'avatar' => $avatarPath]);
+echo json_encode([
+    'success' => true,
+    'message' => 'Profile updated successfully.',
+    'name'    => $name,
+    'email'   => $email,
+    'avatar'  => $avatarUrlWithVersion
+]);
 ?>

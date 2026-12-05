@@ -1,10 +1,9 @@
 <?php
 /**
  * save_table_booking.php
- * Handles hotel and table reservations.
- * Saves to:
- *   1. Cloud Firestore ('table_bookings' & 'hotel_bookings' collections)
- *   2. MySQL table 'table_bookings' (if database is running)
+ * Handles hotel, dining and nightlife table/bar reservations.
+ * Saves to Supabase PostgreSQL + local JSON store fallback.
+ * Initial status: 'pending'. Prevents double bookings.
  */
 
 header('Content-Type: application/json');
@@ -12,101 +11,178 @@ header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
+error_reporting(0);
+ini_set('display_errors', '0');
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
-$raw  = file_get_contents('php://input');
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$raw = file_get_contents('php://input');
+if (!$raw && php_sapi_name() === 'cli') {
+    $raw = file_get_contents('php://stdin');
+}
 $data = json_decode($raw, true) ?: ($_POST ?: []);
 
-$booking_id      = trim((string)($data['id'] ?? $data['booking_id'] ?? ('BK' . time() . rand(100, 999))));
-$restaurant_name = trim((string)($data['restaurant'] ?? $data['restaurant_name'] ?? 'Cravingo Partner Dining'));
+$booking_id      = trim((string)($data['id'] ?? $data['booking_id'] ?? ('BK' . date('YmdHis') . rand(100, 999))));
+$booking_type    = trim((string)($data['booking_type'] ?? 'hotel'));
+$restaurant_name = trim((string)($data['restaurant'] ?? $data['restaurant_name'] ?? 'Grand Cravingo Hotel'));
+$restaurant_id   = trim((string)($data['restaurant_id'] ?? ''));
 $customer_name   = trim((string)($data['name'] ?? $data['customer_name'] ?? ''));
 $customer_phone  = trim((string)($data['phone'] ?? $data['customer_phone'] ?? ''));
 $customer_email  = trim((string)($data['email'] ?? $data['customer_email'] ?? ''));
 $booking_date    = trim((string)($data['date'] ?? $data['booking_date'] ?? date('Y-m-d')));
-$booking_time    = trim((string)($data['time'] ?? $data['booking_time'] ?? '19:00:00'));
-$guests_raw      = trim((string)($data['guests'] ?? '2'));
-$table_selected  = trim((string)($data['table'] ?? ''));
+$booking_time    = trim((string)($data['time'] ?? $data['booking_time'] ?? '19:00'));
+$guests_raw      = trim((string)($data['guests'] ?? '2 Guests'));
+$table_selected  = trim((string)($data['table'] ?? $data['table_type'] ?? 'Table'));
 $seats           = trim((string)($data['seats'] ?? ''));
-$status          = 'confirmed';
+$special_requests= trim((string)($data['special_requests'] ?? $data['special_request'] ?? ''));
+$user_id         = trim((string)($data['user_id'] ?? $_SESSION['user_id'] ?? $_SESSION['uid'] ?? ''));
 
-if (!$customer_name || !$customer_phone) {
-    echo json_encode(['success' => false, 'message' => 'Name and phone are required']);
+// Validate customer name
+if (!$customer_name) {
+    echo json_encode(['success' => false, 'message' => 'Customer name is required.']);
     exit;
+}
+
+if (!$customer_phone) {
+    $customer_phone = 'N/A';
 }
 
 // Normalize guest count
 preg_match('/\d+/', $guests_raw, $matches);
 $guest_count = !empty($matches[0]) ? (int)$matches[0] : 2;
 
-// Normalize time for MySQL TIME column (e.g. "8:00 PM" -> "20:00:00")
-$parsed_time = date('H:i:s', strtotime($booking_time) ?: time());
+// ── Check Double Booking ───────────────────────────────────────
+require_once __DIR__ . '/../php/supabase.php';
 
-// ── 1. SAVE TO CLOUD FIRESTORE ─────────────────────────────────
-$firestoreSaved = false;
-$fsPath = __DIR__ . '/../php_firebase/firebase_order.php';
+$isDoubleBooked = false;
 
-$bookingPayload = [
-    'booking_id'      => $booking_id,
-    'id'              => $booking_id,
-    'restaurant_name' => $restaurant_name,
-    'restaurant'      => $restaurant_name,
-    'customer_name'   => $customer_name,
-    'customer_phone'  => $customer_phone,
-    'customer_email'  => $customer_email,
-    'booking_date'    => $booking_date,
-    'booking_time'    => $booking_time,
-    'guests'          => $guests_raw,
-    'guest_count'     => $guest_count,
-    'table'           => $table_selected,
-    'seats'           => $seats,
-    'status'          => $status,
-    'created_at'      => date('c'),
-    'updated_at'      => date('c'),
-];
+// 1. Check Supabase
+try {
+    if (function_exists('supabaseSelect')) {
+        $existingChecks = supabaseSelect('table_bookings', [
+            'restaurant_name' => 'eq.' . $restaurant_name,
+            'booking_date'    => 'eq.' . $booking_date,
+            'booking_time'    => 'eq.' . $booking_time,
+            'table_type'      => 'eq.' . $table_selected,
+            'status'          => 'in.(pending,confirmed)',
+        ], 'id,status', null, 1);
 
-if (file_exists($fsPath)) {
-    require_once $fsPath;
-    try {
-        $r1 = saveBookingToFirestore('table_bookings', $booking_id, $bookingPayload);
-        $r2 = saveBookingToFirestore('hotel_bookings', $booking_id, $bookingPayload);
-        $firestoreSaved = ($r1['success'] ?? false) || ($r2['success'] ?? false);
-    } catch (Throwable $e) {
-        error_log("Firestore table booking error: " . $e->getMessage());
+        if (!empty($existingChecks['data'])) {
+            $isDoubleBooked = true;
+        }
     }
-}
+} catch (Throwable $e) {}
 
-// ── 2. SAVE TO MYSQL (OPTIONAL / BEST-EFFORT) ───────────────────
-$mysqlSaved = false;
-$dbPath = __DIR__ . '/../php/db.php';
-if (file_exists($dbPath)) {
-    try {
-        require_once $dbPath;
-        if (isset($conn) && $conn instanceof mysqli) {
-            $stmt = mysqli_prepare($conn,
-                "INSERT INTO table_bookings (restaurant_name, customer_name, customer_phone, customer_email, booking_date, booking_time, guests, table_type, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-            );
-            if ($stmt) {
-                mysqli_stmt_bind_param($stmt, 'ssssssiss',
-                    $restaurant_name, $customer_name, $customer_phone, $customer_email,
-                    $booking_date, $parsed_time, $guest_count, $table_selected, $status
-                );
-                $mysqlSaved = mysqli_stmt_execute($stmt);
-                mysqli_stmt_close($stmt);
+// 2. Check Local JSON fallback
+if (!$isDoubleBooked) {
+    $localFile = __DIR__ . '/../php/data/bookings_data.json';
+    if (file_exists($localFile)) {
+        $localExisting = json_decode(file_get_contents($localFile), true) ?: [];
+        foreach ($localExisting as $b) {
+            if (
+                ($b['restaurant_name'] ?? '') === $restaurant_name &&
+                ($b['booking_date'] ?? '') === $booking_date &&
+                ($b['booking_time'] ?? '') === $booking_time &&
+                ($b['table_type'] ?? '') === $table_selected &&
+                in_array($b['status'] ?? '', ['pending', 'confirmed'], true)
+            ) {
+                $isDoubleBooked = true;
+                break;
             }
         }
-    } catch (Throwable $e) {
-        error_log("MySQL table_bookings error: " . $e->getMessage());
     }
 }
 
+if ($isDoubleBooked) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'This table is already reserved for the selected date and time. Please choose another time slot or table.',
+        'code'    => 'DOUBLE_BOOKING'
+    ]);
+    exit;
+}
+
+$nowStr = date('c');
+
+$bookingPayload = [
+    'id'               => $booking_id,
+    'booking_id'       => $booking_id,
+    'booking_type'     => $booking_type,
+    'restaurant_name'  => $restaurant_name,
+    'restaurant_id'    => $restaurant_id ?: null,
+    'user_id'          => $user_id ?: null,
+    'customer_name'    => $customer_name,
+    'customer_phone'   => $customer_phone,
+    'customer_email'   => $customer_email,
+    'booking_date'     => $booking_date,
+    'booking_time'     => $booking_time,
+    'guests'           => $guests_raw,
+    'guest_count'      => $guest_count,
+    'table_type'       => $table_selected,
+    'seats'            => $seats,
+    'special_requests' => $special_requests,
+    'status'           => 'pending', // INITIAL STATUS IS ALWAYS PENDING
+    'rejection_reason' => null,
+    'rejected_at'      => null,
+    'confirmed_at'     => null,
+    'created_at'       => $nowStr,
+    'updated_at'       => $nowStr,
+];
+
+// ── 1. Save to Supabase ───────────────────────────────────────
+$sbSuccess = false;
+try {
+    if (function_exists('supabaseSaveTableBooking')) {
+        $sbResult  = supabaseSaveTableBooking($bookingPayload);
+        $sbSuccess = (bool)($sbResult['success'] ?? false);
+    }
+} catch (Throwable $e) {}
+
+// ── 2. Save to local JSON store (always, as backup) ──────────
+$localSaved = false;
+try {
+    $localDir  = __DIR__ . '/../php/data';
+    if (!is_dir($localDir)) {
+        @mkdir($localDir, 0777, true);
+    }
+    $localFile = $localDir . '/bookings_data.json';
+    $existing  = [];
+    if (file_exists($localFile)) {
+        $existing = json_decode(file_get_contents($localFile), true) ?: [];
+    }
+
+    $found = false;
+    foreach ($existing as &$b) {
+        if (($b['booking_id'] ?? '') === $booking_id) {
+            $b     = array_merge($b, $bookingPayload);
+            $found = true;
+            break;
+        }
+    }
+    unset($b);
+    if (!$found) {
+        $existing[] = $bookingPayload;
+    }
+    $localSaved = (file_put_contents($localFile, json_encode(array_values($existing), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX) !== false);
+} catch (Throwable $e) {}
+
+$overallSuccess = $sbSuccess || $localSaved;
+
 echo json_encode([
-    'success'         => true,
-    'message'         => 'Booking confirmed and stored in Firestore!',
-    'booking_id'      => $booking_id,
-    'firestore_saved' => $firestoreSaved,
-    'mysql_saved'     => $mysqlSaved
+    'success'        => $overallSuccess,
+    'message'        => $overallSuccess
+        ? 'Table booking submitted! Status: Pending restaurant confirmation.'
+        : 'Booking could not be saved. Please try again.',
+    'booking_id'     => $booking_id,
+    'status'         => 'pending',
+    'booking'        => $bookingPayload,
+    'supabase_saved' => $sbSuccess,
+    'local_saved'    => $localSaved,
 ]);

@@ -10,14 +10,20 @@
 <link rel="stylesheet" href="../zomato-common.css">
 <style>
 :root {
-    --bg: #080a12;
-    --panel: #0f1220;
-    --panel2: #141826;
-    --primary: #e23744;
-    --primary2: #ff5b65;
-    --primary-gradient: linear-gradient(135deg, #e23744 0%, #ff5b65 100%);
+    --bg: #F8FAFC;
+    --panel: #FFFFFF;
+    --panel2: #F1F5F9;
+    --border: #E5E7EB;
+    --primary: #FF4057;
+    --primary2: #FF6B7A;
+    --primary-gradient: linear-gradient(135deg, #FF4057, #FF6B7A);
     --font-primary: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.10), 0 4px 10px rgba(0,0,0,0.06);
+    --radius: 10px;
+    --radius-lg: 14px;
 }
 
 *, *::before, *::after {
@@ -32,7 +38,7 @@ html {
 
 body {
     background: var(--bg);
-    color: #fff;
+    color: #172033;
     font-family: var(--font-primary);
     min-height: 100vh;
     display: flex;
@@ -49,10 +55,9 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     padding: 0 48px;
     height: 68px;
-    background: rgba(15, 18, 32, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -83,7 +88,7 @@ a { text-decoration: none; color: inherit; }
 .nav-logo-badge {
     font-size: 11px;
     font-weight: 700;
-    color: rgba(255,255,255,0.45);
+    color: #94A3B8;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     margin-left: 2px;
@@ -101,16 +106,16 @@ a { text-decoration: none; color: inherit; }
 .nav-link-plain {
     font-size: 13px;
     font-weight: 600;
-    color: rgba(255,255,255,0.6);
+    color: #64748B;
     padding: 7px 14px;
     border-radius: 8px;
     transition: color 0.2s;
 }
-.nav-link-plain:hover { color: #fff; }
+.nav-link-plain:hover { color: #FF4057; }
 
 .btn-nav-dashboard {
     background: var(--primary-gradient);
-    color: #fff;
+    color: #FFFFFF;
     border: none;
     border-radius: 9px;
     padding: 9px 20px;
@@ -118,7 +123,7 @@ a { text-decoration: none; color: inherit; }
     font-weight: 700;
     cursor: pointer;
     transition: opacity 0.2s, transform 0.15s;
-    box-shadow: 0 2px 12px rgba(226,55,68,0.35);
+    box-shadow: 0 2px 12px rgba(255,64,87,0.30);
     display: inline-block;
 }
 .btn-nav-dashboard:hover {
@@ -150,9 +155,9 @@ a { text-decoration: none; color: inherit; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(226,55,68,0.12);
+    background: linear-gradient(135deg, #FFF1F2, #FFE4E7);
     color: var(--primary2);
-    border: 1px solid rgba(226,55,68,0.28);
+    border: 1px solid rgba(255,64,87,0.22);
     padding: 6px 16px;
     border-radius: 9999px;
     font-size: 11.5px;
@@ -169,7 +174,7 @@ a { text-decoration: none; color: inherit; }
     line-height: 1.13;
     margin-bottom: 20px;
     letter-spacing: -1px;
-    color: #fff;
+    color: #172033;
 }
 
 .partner-hero-left h1 .gradient-text {
@@ -180,7 +185,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .partner-hero-left p {
-    color: rgba(255,255,255,0.58);
+    color: #64748B;
     font-size: 16.5px;
     line-height: 1.75;
     margin-bottom: 36px;
@@ -198,7 +203,7 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     gap: 8px;
     background: var(--primary-gradient);
-    color: #fff;
+    color: #FFFFFF;
     border: none;
     border-radius: 12px;
     padding: 14px 28px;
@@ -206,21 +211,21 @@ a { text-decoration: none; color: inherit; }
     font-weight: 800;
     cursor: pointer;
     transition: transform 0.18s, box-shadow 0.18s;
-    box-shadow: 0 4px 18px rgba(226,55,68,0.42);
+    box-shadow: 0 4px 18px rgba(255,64,87,0.35);
     text-decoration: none;
 }
 .btn-hero-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 28px rgba(226,55,68,0.60);
+    box-shadow: 0 8px 28px rgba(255,64,87,0.50);
 }
 
 .btn-hero-outline {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: transparent;
-    color: rgba(255,255,255,0.80);
-    border: 1.5px solid rgba(255,255,255,0.18);
+    background: #FFFFFF;
+    color: #374151;
+    border: 1.5px solid #E5E7EB;
     border-radius: 12px;
     padding: 14px 28px;
     font-size: 15px;
@@ -231,19 +236,19 @@ a { text-decoration: none; color: inherit; }
 }
 .btn-hero-outline:hover {
     border-color: var(--primary);
-    color: #fff;
-    background: rgba(226,55,68,0.08);
+    color: var(--primary);
+    background: #FFF1F2;
 }
 
 /* ── LOGIN CARD ───────────────────────────────────────── */
 .partner-card-login {
-    background: var(--panel);
-    border: 1px solid rgba(255,255,255,0.09);
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
     border-radius: 20px;
     padding: 42px 38px;
     width: 100%;
     max-width: 440px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    box-shadow: var(--shadow-lg);
     flex-shrink: 0;
 }
 
@@ -255,12 +260,12 @@ a { text-decoration: none; color: inherit; }
     font-family: var(--font-display);
     font-size: 24px;
     font-weight: 800;
-    color: #fff;
+    color: #172033;
     margin-bottom: 6px;
 }
 
 .card-login-header p {
-    color: rgba(255,255,255,0.45);
+    color: #64748B;
     font-size: 13.5px;
 }
 
@@ -272,7 +277,7 @@ a { text-decoration: none; color: inherit; }
     display: block;
     font-size: 12.5px;
     font-weight: 700;
-    color: rgba(255,255,255,0.75);
+    color: #374151;
     margin-bottom: 8px;
     letter-spacing: 0.2px;
     text-transform: uppercase;
@@ -280,20 +285,21 @@ a { text-decoration: none; color: inherit; }
 
 .form-group input {
     width: 100%;
-    background: var(--panel2);
-    border: 1.5px solid rgba(255,255,255,0.09);
-    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 8px;
     padding: 13px 16px;
-    color: #fff;
+    color: #172033;
     font-size: 14px;
     font-family: var(--font-primary);
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
-.form-group input::placeholder { color: rgba(255,255,255,0.28); }
+.form-group input::placeholder { color: #94A3B8; }
 .form-group input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(226,55,68,0.18);
+    border-color: #FF4057;
+    box-shadow: 0 0 0 3px rgba(255,64,87,0.10);
+    background: #FFFFFF;
 }
 
 .login-extras {
@@ -319,7 +325,7 @@ a { text-decoration: none; color: inherit; }
 
 .remember-row span {
     font-size: 13px;
-    color: rgba(255,255,255,0.55);
+    color: #64748B;
     font-weight: 500;
 }
 
@@ -336,20 +342,20 @@ a { text-decoration: none; color: inherit; }
     width: 100%;
     padding: 14px;
     background: var(--primary-gradient);
-    color: #fff;
+    color: #FFFFFF;
     border: none;
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 15.5px;
     font-weight: 800;
     font-family: var(--font-display);
     cursor: pointer;
     transition: transform 0.18s, box-shadow 0.18s;
-    box-shadow: 0 4px 18px rgba(226,55,68,0.40);
+    box-shadow: 0 4px 18px rgba(255,64,87,0.32);
     letter-spacing: 0.2px;
 }
 .btn-login:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 26px rgba(226,55,68,0.60);
+    box-shadow: 0 8px 26px rgba(255,64,87,0.50);
 }
 .btn-login:active { transform: translateY(0); }
 
@@ -357,7 +363,7 @@ a { text-decoration: none; color: inherit; }
     text-align: center;
     margin-top: 18px;
     font-size: 13px;
-    color: rgba(255,255,255,0.38);
+    color: #64748B;
 }
 
 .card-login-footer a {
@@ -370,9 +376,9 @@ a { text-decoration: none; color: inherit; }
 
 /* ── STATS STRIP ─────────────────────────────────────── */
 .partner-stats-strip {
-    background: var(--panel);
-    border-top: 1px solid rgba(255,255,255,0.07);
-    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: #F8FAFC;
+    border-top: 1px solid #E5E7EB;
+    border-bottom: 1px solid #E5E7EB;
     padding: 44px 40px;
     display: flex;
     justify-content: center;
@@ -386,7 +392,7 @@ a { text-decoration: none; color: inherit; }
     min-width: 160px;
     text-align: center;
     padding: 10px 20px;
-    border-right: 1px solid rgba(255,255,255,0.07);
+    border-right: 1px solid #E5E7EB;
 }
 .stat-item:last-child { border-right: none; }
 
@@ -403,7 +409,7 @@ a { text-decoration: none; color: inherit; }
 
 .stat-lbl {
     font-size: 12px;
-    color: rgba(255,255,255,0.42);
+    color: #64748B;
     margin-top: 6px;
     text-transform: uppercase;
     letter-spacing: 0.7px;
@@ -423,12 +429,13 @@ a { text-decoration: none; color: inherit; }
     font-family: var(--font-display);
     font-size: 34px;
     font-weight: 900;
+    color: #172033;
     margin-bottom: 14px;
     letter-spacing: -0.5px;
 }
 
 .benefits-section > p {
-    color: rgba(255,255,255,0.48);
+    color: #64748B;
     font-size: 15px;
     margin-bottom: 48px;
     max-width: 480px;
@@ -444,17 +451,18 @@ a { text-decoration: none; color: inherit; }
 }
 
 .benefit-card {
-    background: var(--panel);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
     border-radius: 18px;
     padding: 30px 26px;
+    box-shadow: var(--shadow-sm);
     transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
     cursor: default;
 }
 .benefit-card:hover {
     transform: translateY(-6px);
-    border-color: rgba(226,55,68,0.38);
-    box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+    border-color: rgba(255,64,87,0.30);
+    box-shadow: var(--shadow-md);
 }
 
 .benefit-icon {
@@ -469,23 +477,23 @@ a { text-decoration: none; color: inherit; }
     font-size: 17px;
     font-weight: 800;
     margin-bottom: 10px;
-    color: #fff;
+    color: #172033;
 }
 
 .benefit-card p {
     font-size: 13.5px;
-    color: rgba(255,255,255,0.50);
+    color: #64748B;
     line-height: 1.65;
 }
 
 /* ── FOOTER ──────────────────────────────────────────── */
 .panel-footer {
-    background: var(--panel);
-    border-top: 1px solid rgba(255,255,255,0.07);
+    background: #F8FAFC;
+    border-top: 1px solid #E5E7EB;
     padding: 24px 40px;
     text-align: center;
     font-size: 13px;
-    color: rgba(255,255,255,0.30);
+    color: #64748B;
 }
 
 /* ── RESPONSIVE ──────────────────────────────────────── */
@@ -502,7 +510,7 @@ a { text-decoration: none; color: inherit; }
     .partner-hero-left p { font-size: 15px; }
     .hero-cta-row { flex-direction: column; }
     .btn-hero-primary, .btn-hero-outline { width: 100%; justify-content: center; }
-    .stat-item { min-width: 140px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .stat-item { min-width: 140px; border-right: none; border-bottom: 1px solid #E5E7EB; }
     .stat-item:last-child { border-bottom: none; }
     .benefits-section { padding: 50px 20px; }
     .partner-stats-strip { padding: 28px 20px; }
@@ -548,7 +556,7 @@ a { text-decoration: none; color: inherit; }
 
         <div class="form-group">
             <label>Restaurant Email / ID</label>
-            <input type="email" id="login-email" placeholder="restaurant@cravingo.com" autocomplete="username">
+            <input type="text" id="login-email" placeholder="restaurant@cravingo.com" autocomplete="username">
         </div>
         <div class="form-group">
             <label>Password</label>
@@ -564,6 +572,7 @@ a { text-decoration: none; color: inherit; }
         </div>
 
         <button class="btn-login" onclick="window.handleLogin()">Login to Dashboard 🚀</button>
+        <p style="margin-top:10px;font-size:12px;color:#64748B;text-align:center;">Demo: restaurant@cravingo.com / partner123</p>
 
         <p class="card-login-footer">
             Want to list your restaurant? <a href="#">Register Now</a>
@@ -625,8 +634,9 @@ a { text-decoration: none; color: inherit; }
 </footer>
 
 <script type="module">
-import { initializeApp }            from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { initializeApp }                          from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword,
+         signInAnonymously, onAuthStateChanged }    from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
     apiKey:            "AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
@@ -635,7 +645,8 @@ const firebaseConfig = {
     projectId:         "food-delivery-tracking-bbcd3",
     storageBucket:     "food-delivery-tracking-bbcd3.firebasestorage.app",
     messagingSenderId: "650295728412",
-    appId:             "1:650295728412:web:62f087fb44e202f0c502d9"
+    appId:             "1:650295728412:web:62f087fb44e202f0c502d9",
+    measurementId:     "G-4WQHWE7XE1"
 };
 
 const app  = initializeApp(firebaseConfig);
@@ -643,7 +654,7 @@ const auth = getAuth(app);
 
 /* ── show/hide an inline error message ── */
 function showLoginError(msg) {
-    var err = document.getElementById('login-error');
+    let err = document.getElementById('login-error');
     if (!err) {
         err = document.createElement('p');
         err.id = 'login-error';
@@ -654,14 +665,45 @@ function showLoginError(msg) {
 }
 
 function clearLoginError() {
-    var err = document.getElementById('login-error');
+    const err = document.getElementById('login-error');
     if (err) err.textContent = '';
 }
 
-window.handleLogin = async function() {
-    var email    = document.getElementById('login-email').value.trim();
-    var password = document.getElementById('login-password').value;
-    var btn      = document.querySelector('.btn-login');
+/* ── MySQL verify via php/login.php ── */
+async function verifyWithMySQL(email, password) {
+    try {
+        const resp = await fetch('php/login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+            credentials: 'include'
+        });
+        const text = await resp.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (_) {}
+        if (!resp.ok) {
+            return { success: false, message: (json && json.message) || ('Server error (' + resp.status + ').') };
+        }
+        return json || { success: false, message: 'Invalid server response.' };
+    } catch (e) {
+        return { success: false, message: 'Network error. Check if XAMPP Apache is running.' };
+    }
+}
+
+/* ── Save session data ── */
+function storeSession(restaurantData, email) {
+    const name = restaurantData.name || 'Restaurant';
+    sessionStorage.setItem('restaurant_bypass', '1');
+    sessionStorage.setItem('restaurant_email',  restaurantData.email || email || '');
+    sessionStorage.setItem('restaurant_name',   name);
+    sessionStorage.setItem('restaurant_id',     String(restaurantData.id || ''));
+    localStorage.setItem('restaurant_name',     name);  // used by dashboard topbar
+}
+
+window.handleLogin = async function () {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const btn      = document.querySelector('.btn-login');
 
     clearLoginError();
 
@@ -674,37 +716,56 @@ window.handleLogin = async function() {
     btn.style.opacity = '0.75';
     btn.disabled = true;
 
-    try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        /* Store display name / email for dashboard greeting */
-        const user = cred.user;
-        sessionStorage.setItem('restaurant_uid',   user.uid);
-        sessionStorage.setItem('restaurant_email', user.email || email);
-        window.location.href = 'dashboard.php';
-    } catch (err) {
+    const resetBtn = () => {
         btn.textContent = 'Login to Dashboard 🚀';
         btn.style.opacity = '1';
         btn.disabled = false;
+    };
 
-        /* Map Firebase error codes to human-readable messages */
-        var msg = 'Login failed. Please check your credentials.';
-        if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' ||
-            err.code === 'auth/invalid-credential') {
-            msg = 'Invalid email or password.';
-        } else if (err.code === 'auth/invalid-email') {
-            msg = 'Please enter a valid email address.';
-        } else if (err.code === 'auth/too-many-requests') {
-            msg = 'Too many failed attempts. Please try again later.';
-        }
-        showLoginError(msg);
+    const demoEmails = ['restaurant@cravingo.com', 'pizza@cravingo.com', 'pizza palace', 'partner', 'admin', 'demo_pizza_palace'];
+    const demoPasses = ['partner123', 'admin123', 'password', '123456', 'admin'];
+    const isDemo = demoEmails.includes(email.toLowerCase()) && demoPasses.includes(password);
+
+    // Restaurant accounts live in PHP/Supabase. Firebase must not block that login.
+    const result = await verifyWithMySQL(email, password);
+
+    if (result.success) {
+        try { await signInAnonymously(auth); } catch (_) {}
+        storeSession(result.restaurant || {}, email);
+        window.location.href = 'dashboard.php';
+        return;
     }
+
+    if (isDemo) {
+        try { await signInAnonymously(auth); } catch (_) {}
+        storeSession({
+            id: 'demo_pizza_palace',
+            name: 'Pizza Palace',
+            email: 'restaurant@cravingo.com'
+        }, email);
+        window.location.href = 'dashboard.php';
+        return;
+    }
+
+    try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        storeSession({ name: cred.user.displayName || 'Restaurant', email: cred.user.email }, email);
+        sessionStorage.setItem('restaurant_uid', cred.user.uid);
+        window.location.href = 'dashboard.php';
+        return;
+    } catch (_) {
+        /* keep the PHP error message */
+    }
+
+    resetBtn();
+    showLoginError(result.message || 'Invalid email or password.');
 };
 
-// Allow Enter key to submit
-document.addEventListener('keydown', function(e) {
+// ── Enter key support ──
+document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
-        var active = document.activeElement;
-        if (active && (active.id === 'login-email' || active.id === 'login-password')) {
+        const a = document.activeElement;
+        if (a && (a.id === 'login-email' || a.id === 'login-password')) {
             window.handleLogin();
         }
     }

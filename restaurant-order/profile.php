@@ -16,24 +16,25 @@
    ROOT — override zomato-common.css defaults
 ============================================================ */
 :root {
-    --bg:       #080a12;
-    --panel:    #0f1220;
-    --panel2:   #141826;
-    --border:   rgba(255,255,255,.08);
-    --text:     #fff;
-    --muted:    rgba(255,255,255,.55);
-    --primary:  #e23744;
-    --primary2: #ff5b65;
-    --green:    #10b981;
-    --amber:    #f59e0b;
-    --blue:     #3b82f6;
-    --shadow:   0 16px 45px rgba(0,0,0,.3);
+    --bg:          #F8FAFC;
+    --panel:       #FFFFFF;
+    --panel2:      #F1F5F9;
+    --border:      #E5E7EB;
+    --text:        #172033;
+    --muted:       #64748B;
+    --primary:     #FF4057;
+    --primary2:    #FF6B7A;
+    --green:       #10B981;
+    --amber:       #F59E0B;
+    --blue:        #3B82F6;
+    --shadow:      0 4px 12px rgba(0,0,0,.08);
+    --shadow-sm:   0 1px 3px rgba(0,0,0,.06);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    background: radial-gradient(circle at 70% 0%, rgba(226,55,68,.08), transparent 35%), var(--bg);
+    background: var(--bg);
     color: var(--text);
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
@@ -50,12 +51,12 @@ button, input, select, textarea { font: inherit; }
     align-items: center;
     justify-content: space-between;
     padding: 0 28px;
-    background: rgba(15,18,32,.97);
+    background: #FFFFFF;
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 200;
-    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-sm);
 }
 
 .topbar-left { display: flex; align-items: center; gap: 14px; }
@@ -68,10 +69,10 @@ button, input, select, textarea { font: inherit; }
     border-radius: 10px;
     display: grid; place-items: center;
     font-size: 18px;
-    box-shadow: 0 6px 20px rgba(226,55,68,.3);
+    box-shadow: 0 4px 12px rgba(255,64,87,.25);
 }
 
-.logo-text { font-size: 17px; font-weight: 900; letter-spacing: -.3px; }
+.logo-text { font-size: 17px; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
 .logo-sub  { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .6px; text-transform: uppercase; margin-top: -2px; }
 
 .divider-v { width: 1px; height: 30px; background: var(--border); margin: 0 4px; }
@@ -80,16 +81,16 @@ button, input, select, textarea { font: inherit; }
 .topbar-right { display: flex; align-items: center; gap: 16px; }
 
 .logout-link {
-    color: #ff6b6b;
+    color: var(--primary);
     text-decoration: none;
     font-size: 13px;
     font-weight: 700;
     padding: 9px 14px;
     border-radius: 8px;
-    border: 1px solid rgba(255,107,107,.25);
+    border: 1px solid rgba(255,64,87,.25);
     transition: .2s;
 }
-.logout-link:hover { background: rgba(255,107,107,.1); }
+.logout-link:hover { background: rgba(255,64,87,.08); }
 
 /* ============================================================
    LAYOUT
@@ -102,11 +103,12 @@ button, input, select, textarea { font: inherit; }
 .sidebar {
     width: 240px;
     flex-shrink: 0;
-    background: var(--panel);
+    background: #FFFFFF;
     border-right: 1px solid var(--border);
     padding: 24px 0;
     display: flex;
     flex-direction: column;
+    box-shadow: var(--shadow-sm);
 }
 
 .sidebar-logo-block {
@@ -123,15 +125,15 @@ button, input, select, textarea { font: inherit; }
     border-radius: 9px;
     display: grid; place-items: center;
     font-size: 16px;
-    box-shadow: 0 5px 16px rgba(226,55,68,.25);
+    box-shadow: 0 4px 12px rgba(255,64,87,.2);
 }
 
-.sidebar-brand-name { font-size: 16px; font-weight: 900; letter-spacing: -.3px; }
+.sidebar-brand-name { font-size: 16px; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
 .sidebar-brand-sub  { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .8px; text-transform: uppercase; margin-top: 1px; }
 
 .sidebar-section-label {
     padding: 0 20px 8px;
-    color: rgba(255,255,255,.3);
+    color: #94A3B8;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.4px;
@@ -142,25 +144,28 @@ button, input, select, textarea { font: inherit; }
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 20px;
+    padding: 12px 14px;
     color: var(--muted);
     text-decoration: none;
     font-size: 13px;
     font-weight: 700;
     border-left: 3px solid transparent;
     transition: .2s ease;
+    margin: 2px 8px;
+    border-radius: 8px;
 }
 
 .sidebar a:hover {
-    background: rgba(226,55,68,.08);
-    color: #fff;
-    border-left-color: rgba(226,55,68,.4);
+    background: #FFF5F6;
+    color: var(--primary);
+    border-left-color: rgba(255,64,87,.3);
 }
 
 .sidebar a.active {
-    background: rgba(226,55,68,.12);
-    color: #fff;
-    border-left-color: #e23744;
+    background: linear-gradient(135deg, rgba(255,64,87,.1), rgba(255,107,122,.06));
+    color: var(--primary);
+    border-left-color: var(--primary);
+    font-weight: 800;
 }
 
 .sidebar a .nav-icon { width: 22px; text-align: center; font-size: 16px; }
@@ -172,14 +177,15 @@ button, input, select, textarea { font: inherit; }
 ============================================================ */
 .content { flex: 1; min-width: 0; padding: 32px 30px; overflow-x: hidden; max-width: 860px; }
 
-.page-title { font-size: 26px; font-weight: 900; letter-spacing: -.4px; margin-bottom: 4px; }
+.page-title { font-size: 26px; font-weight: 900; letter-spacing: -.4px; margin-bottom: 4px; color: var(--text); }
 .page-sub   { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
 
 /* ============================================================
    PROFILE HERO
 ============================================================ */
 .profile-hero {
-    background: linear-gradient(135deg, rgba(226,55,68,.75), rgba(185,28,28,.88));
+    background: linear-gradient(135deg, #FFF1F2, #FFE4E7);
+    border: 1px solid #FECDD3;
     border-radius: 16px;
     padding: 28px 30px;
     display: flex;
@@ -196,13 +202,13 @@ button, input, select, textarea { font: inherit; }
     position: absolute;
     top: -30px; right: -30px;
     width: 160px; height: 160px;
-    background: rgba(255,255,255,.06);
+    background: rgba(255,64,87,.06);
     border-radius: 50%;
 }
 
 .profile-avatar {
     width: 78px; height: 78px;
-    background: rgba(0,0,0,.3);
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
     border-radius: 16px;
     display: flex;
     align-items: center;
@@ -210,35 +216,38 @@ button, input, select, textarea { font: inherit; }
     font-size: 36px;
     flex-shrink: 0;
     cursor: pointer;
-    border: 2px solid rgba(255,255,255,.15);
+    border: 2px solid rgba(255,64,87,.2);
     transition: .2s;
-    title: "Click to change emoji";
+    box-shadow: 0 4px 12px rgba(255,64,87,.2);
 }
 
-.profile-avatar:hover { border-color: rgba(255,255,255,.4); }
+.profile-avatar:hover { border-color: var(--primary); transform: scale(1.04); }
 
-.hero-info h2 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
-.hero-info p  { font-size: 13px; opacity: .8; }
+.hero-info h2 { font-size: 22px; font-weight: 900; margin-bottom: 4px; color: var(--text); }
+.hero-info p  { font-size: 13px; color: var(--muted); }
 
 .hero-badge {
     display: inline-block;
     margin-top: 8px;
-    background: rgba(255,255,255,.18);
+    background: rgba(255,255,255,.7);
+    border: 1px solid rgba(255,64,87,.2);
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 700;
+    color: var(--text);
 }
 
 /* ============================================================
    FORM BOX
 ============================================================ */
 .box {
-    background: var(--panel);
+    background: #FFFFFF;
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 26px 28px;
     margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
 }
 
 .box h3 {
@@ -247,6 +256,7 @@ button, input, select, textarea { font: inherit; }
     margin-bottom: 20px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
+    color: var(--text);
 }
 
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -256,7 +266,7 @@ button, input, select, textarea { font: inherit; }
     display: block;
     font-size: 12px;
     font-weight: 700;
-    color: var(--muted);
+    color: #374151;
     text-transform: uppercase;
     letter-spacing: .5px;
     margin-bottom: 7px;
@@ -264,11 +274,11 @@ button, input, select, textarea { font: inherit; }
 
 .form-input {
     width: 100%;
-    background: rgba(255,255,255,.05);
-    border: 1.5px solid rgba(255,255,255,.1);
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
     border-radius: 9px;
     padding: 11px 14px;
-    color: #fff;
+    color: var(--text);
     font-size: 14px;
     outline: none;
     transition: .2s;
@@ -276,16 +286,17 @@ button, input, select, textarea { font: inherit; }
 
 .form-input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(226,55,68,.1);
+    box-shadow: 0 0 0 3px rgba(255,64,87,.1);
+    background: #fff;
 }
 
-.form-input::placeholder { color: rgba(255,255,255,.25); }
+.form-input::placeholder { color: #94A3B8; }
 
-.form-input.error { border-color: #f87171; }
+.form-input.error { border-color: #DC2626; }
 
 .error-msg {
     font-size: 11px;
-    color: #f87171;
+    color: #DC2626;
     margin-top: 4px;
     display: none;
 }
@@ -303,13 +314,13 @@ button, input, select, textarea { font: inherit; }
     gap: 12px;
 }
 
-.avail-label { font-size: 15px; font-weight: 700; }
+.avail-label { font-size: 15px; font-weight: 700; color: var(--text); }
 .avail-desc  { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
 .toggle-switch {
     width: 52px; height: 28px;
     border-radius: 14px;
-    background: #414655;
+    background: #CBD5E1;
     position: relative;
     cursor: pointer;
     transition: background .3s;
@@ -327,7 +338,7 @@ button, input, select, textarea { font: inherit; }
     border-radius: 50%;
     top: 3px; left: 3px;
     transition: left .3s;
-    box-shadow: 0 2px 6px rgba(0,0,0,.3);
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
 }
 
 .toggle-switch.on .toggle-ball { left: 27px; }
@@ -339,7 +350,7 @@ button, input, select, textarea { font: inherit; }
     min-width: 80px;
 }
 
-.avail-status-text.open { color: var(--green); }
+.avail-status-text.open { color: #059669; }
 
 /* ============================================================
    SAVE BUTTON
@@ -354,7 +365,7 @@ button, input, select, textarea { font: inherit; }
     font-weight: 800;
     cursor: pointer;
     transition: .2s;
-    box-shadow: 0 6px 20px rgba(226,55,68,.25);
+    box-shadow: 0 4px 12px rgba(255,64,87,.2);
 }
 
 .btn-save:hover   { opacity: .9; transform: translateY(-1px); }
@@ -382,8 +393,8 @@ button, input, select, textarea { font: inherit; }
 }
 
 #toast.show { opacity: 1; transform: translateY(0); }
-#toast.success { background: #10b981; box-shadow: 0 6px 24px rgba(16,185,129,.3); }
-#toast.error   { background: #ef4444; box-shadow: 0 6px 24px rgba(239,68,68,.3); }
+#toast.success { background: #10B981; box-shadow: 0 6px 24px rgba(16,185,129,.3); }
+#toast.error   { background: #EF4444; box-shadow: 0 6px 24px rgba(239,68,68,.3); }
 
 /* ============================================================
    EMOJI PICKER MODAL
@@ -392,7 +403,8 @@ button, input, select, textarea { font: inherit; }
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.6);
+    background: rgba(15,18,32,.5);
+    backdrop-filter: blur(6px);
     z-index: 500;
     align-items: center;
     justify-content: center;
@@ -401,25 +413,26 @@ button, input, select, textarea { font: inherit; }
 #emojiModal.open { display: flex; }
 
 .emoji-modal-inner {
-    background: var(--panel);
+    background: #FFFFFF;
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 24px;
     width: 340px;
     max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
 }
 
-.emoji-modal-inner h4 { font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+.emoji-modal-inner h4 { font-size: 16px; font-weight: 800; margin-bottom: 14px; color: var(--text); }
 
 .emoji-input-row { display: flex; gap: 10px; align-items: center; }
 
 #emojiInput {
     flex: 1;
-    background: rgba(255,255,255,.06);
+    background: var(--panel2);
     border: 1.5px solid var(--border);
     border-radius: 9px;
     padding: 10px 12px;
-    color: #fff;
+    color: var(--text);
     font-size: 22px;
     outline: none;
     text-align: center;
@@ -437,13 +450,13 @@ button, input, select, textarea { font: inherit; }
     cursor: pointer;
     padding: 6px;
     border-radius: 8px;
-    background: rgba(255,255,255,.05);
+    background: var(--panel2);
     border: 1px solid transparent;
     transition: .15s;
     line-height: 1;
 }
 
-.emoji-opt:hover { background: rgba(226,55,68,.18); border-color: rgba(226,55,68,.3); }
+.emoji-opt:hover { background: rgba(255,64,87,.1); border-color: rgba(255,64,87,.25); }
 
 .emoji-modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
 
@@ -458,7 +471,7 @@ button, input, select, textarea { font: inherit; }
 }
 
 .btn-sm.primary { background: var(--primary); color: #fff; }
-.btn-sm.ghost   { background: rgba(255,255,255,.07); color: #fff; border: 1px solid var(--border); }
+.btn-sm.ghost   { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
 .btn-sm:hover   { opacity: .88; }
 
 /* ============================================================
@@ -541,6 +554,10 @@ button, input, select, textarea { font: inherit; }
             <span class="nav-icon">📋</span>
             Orders
         </a>
+        <a href="bookings.php">
+            <span class="nav-icon">🪑</span>
+            Table Bookings
+        </a>
         <a href="menu.php">
             <span class="nav-icon">🍽️</span>
             Menu
@@ -553,10 +570,14 @@ button, input, select, textarea { font: inherit; }
             <span class="nav-icon">🏪</span>
             Profile
         </a>
+        <a href="reviews.php">
+            <span class="nav-icon">⭐</span>
+            Reviews
+        </a>
 
         <div class="sidebar-spacer"></div>
 
-        <a href="index.php" style="color:#ff6b6b;margin-top:8px;">
+        <a href="index.php" style="color:var(--primary);margin-top:8px;">
             <span class="nav-icon">🚪</span>
             Logout
         </a>
@@ -704,34 +725,8 @@ button, input, select, textarea { font: inherit; }
 </div>
 
 
-<!-- FIREBASE -->
-<script type="module">
-
-import { initializeApp } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-
-import { getDatabase, ref, get, update, orderByChild, equalTo, query as fbQuery } from
-    "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-// ============================================================
-// CONFIG
-// ============================================================
-const firebaseConfig = {
-    apiKey:            "AIzaSyAbUbJpFJ6rnyLqqnsmNcXFxk7AC0B1YRg",
-    authDomain:        "food-delivery-tracking-bbcd3.firebaseapp.com",
-    databaseURL:       "https://food-delivery-tracking-bbcd3-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId:         "food-delivery-tracking-bbcd3",
-    storageBucket:     "food-delivery-tracking-bbcd3.firebasestorage.app",
-    messagingSenderId: "650295728412",
-    appId:             "1:650295728412:web:62f087fb44e202f0c502d9",
-    measurementId:     "G-4WQHWE7XE1"
-};
-
-// ============================================================
-// INIT
-// ============================================================
-const app = initializeApp(firebaseConfig);
-const db  = getDatabase(app);
+<!-- SUPABASE PROFILE INTEGRATION -->
+<script>
 
 // ============================================================
 // RESTAURANT KEY FORMULA
@@ -793,70 +788,40 @@ function syncHero(name, isOpen, emoji) {
 }
 
 // ============================================================
-// FILL FORM FROM FIREBASE
-// Tries the derived key first.  If no record is found there,
-// scans all restaurants/ children for a name match (handles
-// restaurants whose names contain punctuation or mixed spacing
-// that caused a key-derivation mismatch).
+// FILL FORM FROM SUPABASE
 // ============================================================
 async function loadProfile() {
     try {
-        let snap = await get(ref(db, "restaurants/" + RESTAURANT_KEY));
-        let data = snap.val();
-
-        // --- Fallback: scan for name match if derived key found nothing ---
-        if (!data) {
-            const allSnap = await get(ref(db, "restaurants"));
-            const allData = allSnap.val();
-            if (allData && typeof allData === "object") {
-                const lowerStored = storedName.toLowerCase().trim();
-                for (const [candidateKey, candidateVal] of Object.entries(allData)) {
-                    if (!candidateVal || typeof candidateVal !== "object") continue;
-                    const candidateName = (
-                        candidateVal.restaurantName ||
-                        candidateVal.name           ||
-                        ""
-                    ).toLowerCase().trim();
-                    if (candidateName === lowerStored) {
-                        RESTAURANT_KEY = candidateKey;
-                        data           = candidateVal;
-                        console.log("Profile: resolved key via name scan →", RESTAURANT_KEY);
-                        break;
-                    }
-                }
-            }
-        }
+        const res = await fetch("php/get_profile.php?name=" + encodeURIComponent(storedName));
+        const json = await res.json();
+        const data = json.data;
 
         if (data) {
-            document.getElementById("fName").value      = data.restaurantName  || data.name    || "";
-            document.getElementById("fOwner").value     = data.ownerName        || data.owner   || "";
-            document.getElementById("fPhone").value     = data.phone            || "";
-            document.getElementById("fEmail").value     = data.email            || "";
-            document.getElementById("fAddress").value   = data.address          || "";
-            document.getElementById("fCuisine").value   = data.cuisineTags      || data.cuisine || "";
-            document.getElementById("fCostForTwo").value= data.avgCostForTwo    || "";
-            document.getElementById("fHours").value     = data.openingHours     || "";
-            document.getElementById("fEmoji").value     = data.avatarEmoji      || "🍕";
+            document.getElementById("fName").value      = data.name || data.restaurant_name || "";
+            document.getElementById("fOwner").value     = data.owner_name || "";
+            document.getElementById("fPhone").value     = data.phone || "";
+            document.getElementById("fEmail").value     = data.email || "";
+            document.getElementById("fAddress").value   = data.address || "";
+            document.getElementById("fCuisine").value   = data.cuisine_type || "";
+            document.getElementById("fCostForTwo").value= data.min_order_amount || "";
+            document.getElementById("fEmoji").value     = "🍕";
 
-            const isOpen = data.isOpen === true || data.isOpen === "true" || data.isOpen === 1;
-            setAvailability(isOpen, false); // false = don't write to DB yet
+            const openStatus = data.is_open === true || data.is_open === "true" || data.is_open === 1;
+            setAvailability(openStatus, false);
 
-            const name = data.restaurantName || data.name || storedName;
-            syncHero(name, isOpen, data.avatarEmoji || "🍕");
+            const name = data.name || storedName;
+            syncHero(name, openStatus, "🍕");
 
-            // Update displayed restaurant name
             const dispEl = document.getElementById("restNameDisplay");
             if (dispEl) dispEl.textContent = "🏪 " + name;
-
         } else {
-            // No profile record yet — show defaults
             document.getElementById("fName").value  = storedName;
             document.getElementById("fEmoji").value = "🍕";
             syncHero(storedName, false, "🍕");
         }
     } catch (err) {
         console.error("Profile load error:", err);
-        showToast("Could not load profile from Firebase.", "error");
+        showToast("Could not load profile from Supabase.", "error");
     }
 }
 
@@ -881,19 +846,22 @@ function setAvailability(open, writeToDb = true) {
         text.className    = "avail-status-text" + (isOpen ? " open" : "");
     }
 
-    // Update hero badge
     const badge = document.getElementById("heroAvailBadge");
     if (badge) badge.textContent = isOpen ? "🟢 Open" : "🔴 Closed";
 
     if (writeToDb) {
-        update(ref(db, "restaurants/" + RESTAURANT_KEY), { isOpen: isOpen })
-            .then(() => {
-                showToast(isOpen ? "🟢 Restaurant is now Open" : "🔴 Restaurant is now Closed");
-            })
-            .catch(err => {
-                console.error("Toggle error:", err);
-                showToast("Could not update availability.", "error");
-            });
+        fetch("php/update_profile.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: storedName, isOpen: isOpen })
+        })
+        .then(() => {
+            showToast(isOpen ? "🟢 Restaurant is now Open" : "🔴 Restaurant is now Closed");
+        })
+        .catch(err => {
+            console.error("Toggle error:", err);
+            showToast("Could not update availability.", "error");
+        });
     }
 }
 
@@ -910,7 +878,6 @@ function validate() {
     const name  = document.getElementById("fName").value.trim();
     const phone = document.getElementById("fPhone").value.trim();
 
-    // Name required
     const errName = document.getElementById("errName");
     if (!name) {
         document.getElementById("fName").classList.add("error");
@@ -921,7 +888,6 @@ function validate() {
         if (errName) errName.style.display = "none";
     }
 
-    // Phone: optional but must be 10 digits if filled
     const errPhone = document.getElementById("errPhone");
     if (phone && !/^\d{10}$/.test(phone)) {
         document.getElementById("fPhone").classList.add("error");
@@ -948,7 +914,6 @@ document.getElementById("btnSave").addEventListener("click", async () => {
     const name       = document.getElementById("fName").value.trim();
     const emoji      = document.getElementById("fEmoji").value.trim() || "🍕";
 
-    // Recompute key if name changed
     RESTAURANT_KEY = getRestaurantKey(name);
 
     const formData = {
@@ -965,19 +930,25 @@ document.getElementById("btnSave").addEventListener("click", async () => {
     };
 
     try {
-        // update() not set() — preserves the menu sub-node
-        await update(ref(db, "restaurants/" + RESTAURANT_KEY), formData);
+        const res = await fetch("php/update_profile.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData)
+        });
+        const resJson = await res.json();
 
-        // Sync localStorage
-        localStorage.setItem("restaurant_name", name);
-        localStorage.setItem("restaurantName",  name);
+        if (resJson.success) {
+            localStorage.setItem("restaurant_name", name);
+            localStorage.setItem("restaurantName",  name);
 
-        // Update hero and topbar
-        syncHero(name, isOpen, emoji);
-        const dispEl = document.getElementById("restNameDisplay");
-        if (dispEl) dispEl.textContent = "🏪 " + name;
+            syncHero(name, isOpen, emoji);
+            const dispEl = document.getElementById("restNameDisplay");
+            if (dispEl) dispEl.textContent = "🏪 " + name;
 
-        showToast("✅ Profile saved successfully!", "success");
+            showToast("✅ Profile saved in Supabase!", "success");
+        } else {
+            showToast("❌ Could not save profile: " + (resJson.message || ""), "error");
+        }
     } catch (err) {
         console.error("Save error:", err);
         showToast("❌ Could not save profile. Check console.", "error");

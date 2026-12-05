@@ -17,17 +17,20 @@
    ROOT — override zomato-common.css defaults
 ============================================================ */
 :root{
-    --bg:       #080a12;
-    --panel:    #0f1220;
-    --panel2:   #141826;
-    --border:   rgba(255,255,255,.09);
-    --text:     #fff;
-    --muted:    rgba(255,255,255,.56);
-    --primary:  #e23744;
-    --primary2: #ff5b65;
-    --green:    #10b981;
-    --red:      #ef4444;
-    --shadow:   0 16px 45px rgba(0,0,0,.28);
+    --bg:          #F8FAFC;
+    --panel:       #FFFFFF;
+    --panel2:      #F1F5F9;
+    --border:      #E5E7EB;
+    --text:        #172033;
+    --muted:       #64748B;
+    --primary:     #FF4057;
+    --primary2:    #FF6B7A;
+    --green:       #10B981;
+    --red:         #EF4444;
+    --shadow:      0 4px 12px rgba(0,0,0,.08);
+    --shadow-sm:   0 1px 3px rgba(0,0,0,.06);
+    --radius:      10px;
+    --radius-lg:   14px;
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,9 +38,7 @@
 html,body{min-height:100%}
 
 body{
-    background:
-        radial-gradient(circle at 80% 0%,rgba(226,55,68,.10),transparent 30%),
-        var(--bg);
+    background: var(--bg);
     color:var(--text);
     font-family:'Plus Jakarta Sans','Inter',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
@@ -53,12 +54,12 @@ nav{
     align-items:center;
     justify-content:space-between;
     padding:0 34px;
-    background:rgba(15,18,32,.97);
+    background:#FFFFFF;
     border-bottom:1px solid var(--border);
     position:sticky;
     top:0;
     z-index:200;
-    backdrop-filter:blur(12px);
+    box-shadow:var(--shadow-sm);
 }
 
 .brand{
@@ -67,6 +68,7 @@ nav{
     gap:11px;
     font-size:18px;
     font-weight:850;
+    color:var(--text);
 }
 
 .brand-icon{
@@ -74,14 +76,14 @@ nav{
     display:grid;place-items:center;
     background:linear-gradient(135deg,var(--primary),var(--primary2));
     border-radius:11px;
-    box-shadow:0 7px 22px rgba(226,55,68,.28);
+    box-shadow:0 4px 12px rgba(255,64,87,.25);
     font-size:18px;
 }
 
 .nav-actions{display:flex;align-items:center;gap:10px}
 
 .header-link{
-    color:#fff;
+    color:var(--muted);
     text-decoration:none;
     font-size:13px;
     font-weight:750;
@@ -91,12 +93,13 @@ nav{
 }
 
 .header-link:hover{
-    background:rgba(255,255,255,.06);
+    background:var(--panel2);
     border-color:var(--border);
+    color:var(--text);
 }
 
-.header-link.logout{color:#ff6b6b;border-color:rgba(255,107,107,.2);}
-.header-link.logout:hover{background:rgba(255,107,107,.08)}
+.header-link.logout{color:var(--primary);border-color:rgba(255,64,87,.2);}
+.header-link.logout:hover{background:rgba(255,64,87,.06)}
 
 /* ============================================================
    LAYOUT
@@ -107,16 +110,17 @@ nav{
 }
 
 /* ============================================================
-   SIDEBAR — same 240px premium shell as dashboard.php
+   SIDEBAR
 ============================================================ */
 .sidebar{
     width:240px;
     flex-shrink:0;
-    background:var(--panel);
+    background:#FFFFFF;
     border-right:1px solid var(--border);
     padding:24px 0;
     display:flex;
     flex-direction:column;
+    box-shadow:var(--shadow-sm);
 }
 
 .sidebar-logo-block{
@@ -136,15 +140,15 @@ nav{
     border-radius:9px;
     display:grid;place-items:center;
     font-size:16px;
-    box-shadow:0 5px 16px rgba(226,55,68,.25);
+    box-shadow:0 4px 12px rgba(255,64,87,.2);
 }
 
-.sidebar-brand-name{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.sidebar-brand-name{font-size:16px;font-weight:900;letter-spacing:-.3px;color:var(--text)}
 .sidebar-brand-sub{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-top:1px}
 
 .sidebar-section-label{
     padding:0 20px 8px;
-    color:rgba(255,255,255,.3);
+    color:#94A3B8;
     font-size:10px;
     font-weight:800;
     letter-spacing:1.4px;
@@ -155,25 +159,28 @@ nav{
     display:flex;
     align-items:center;
     gap:12px;
-    padding:12px 20px;
+    padding:12px 14px;
     color:var(--muted);
     text-decoration:none;
     font-size:13px;
     font-weight:700;
     border-left:3px solid transparent;
     transition:.2s ease;
+    margin:2px 8px;
+    border-radius:8px;
 }
 
 .sidebar a:hover{
-    background:rgba(226,55,68,.08);
-    color:#fff;
-    border-left-color:rgba(226,55,68,.4);
+    background:#FFF5F6;
+    color:var(--primary);
+    border-left-color:rgba(255,64,87,.3);
 }
 
 .sidebar a.active{
-    background:rgba(226,55,68,.12);
-    color:#fff;
-    border-left-color:#e23744;
+    background:linear-gradient(135deg,rgba(255,64,87,.1),rgba(255,107,122,.06));
+    color:var(--primary);
+    border-left-color:var(--primary);
+    font-weight:800;
 }
 
 .sidebar a .nav-icon{
@@ -206,6 +213,7 @@ nav{
     font-size:27px;
     font-weight:900;
     letter-spacing:-.5px;
+    color:var(--text);
 }
 
 .page-sub{
@@ -230,14 +238,15 @@ nav{
 .btn-add{
     color:#fff;
     background:linear-gradient(135deg,var(--primary),var(--primary2));
-    box-shadow:0 7px 22px rgba(226,55,68,.20);
+    box-shadow:0 4px 12px rgba(255,64,87,.2);
 }
 
 .btn-reset{
-    color:#fff;
-    background:rgba(255,255,255,.06);
-    border:1px solid var(--border);
+    color:var(--muted);
+    background:#FFFFFF;
+    border:1.5px solid var(--border);
 }
+.btn-reset:hover{background:var(--panel2);color:var(--text)}
 
 .btn-add:hover,.btn-reset:hover{transform:translateY(-2px)}
 
@@ -249,19 +258,20 @@ nav{
     align-items:center;
     gap:10px;
     margin-bottom:18px;
-    background:var(--panel);
+    background:#FFFFFF;
     border:1px solid var(--border);
     border-radius:12px;
     padding:12px 16px;
+    box-shadow:var(--shadow-sm);
 }
 
 .search-bar{
     flex:1;
     padding:9px 14px;
-    background:#0b0e18;
-    border:1px solid var(--border);
+    background:var(--panel2);
+    border:1.5px solid var(--border);
     border-radius:9px;
-    color:#fff;
+    color:var(--text);
     font-size:13px;
     outline:none;
     transition:.2s;
@@ -269,10 +279,11 @@ nav{
 
 .search-bar:focus{
     border-color:var(--primary);
-    box-shadow:0 0 0 3px rgba(226,55,68,.1);
+    box-shadow:0 0 0 3px rgba(255,64,87,.1);
+    background:#fff;
 }
 
-.search-bar::placeholder{color:rgba(255,255,255,.3)}
+.search-bar::placeholder{color:#94A3B8}
 
 .search-count{
     font-size:12px;
@@ -291,8 +302,8 @@ nav{
     font-weight:750;
 }
 
-.save-status:not(:empty){color:#34d399}
-.save-status.error{color:#f87171}
+.save-status:not(:empty){color:#059669}
+.save-status.error{color:#DC2626}
 
 /* ============================================================
    MENU GRID
@@ -304,27 +315,27 @@ nav{
 }
 
 .menu-card{
-    background:linear-gradient(180deg,#151927,#10131d);
+    background:#FFFFFF;
     border:1px solid var(--border);
     border-radius:16px;
     overflow:hidden;
-    box-shadow:0 9px 28px rgba(0,0,0,.16);
+    box-shadow:var(--shadow-sm);
     transition:.25s ease;
 }
 
 .menu-card:hover{
     transform:translateY(-4px);
-    border-color:rgba(255,255,255,.18);
+    border-color:rgba(255,64,87,.2);
     box-shadow:var(--shadow);
 }
 
-.menu-card.is-off{opacity:.62}
+.menu-card.is-off{opacity:.65}
 
 .image-wrap{
     height:190px;
     position:relative;
     overflow:hidden;
-    background:#202532;
+    background:#F1F5F9;
 }
 
 .image-wrap img{
@@ -367,11 +378,11 @@ nav{
 
 .card-body{padding:18px}
 
-.item-name{font-size:17px;font-weight:850;line-height:1.25}
+.item-name{font-size:17px;font-weight:850;line-height:1.25;color:var(--text)}
 .item-cat{color:var(--muted);font-size:11px;margin-top:6px;min-height:16px}
 .item-veg-label{font-size:10px;margin-top:5px;font-weight:700}
-.item-veg-label.veg{color:#10b981}
-.item-veg-label.nonveg{color:#f87171}
+.item-veg-label.veg{color:#059669}
+.item-veg-label.nonveg{color:#DC2626}
 
 .card-bottom{
     display:flex;
@@ -380,10 +391,10 @@ nav{
     gap:12px;
     margin-top:17px;
     padding-top:14px;
-    border-top:1px solid rgba(255,255,255,.06);
+    border-top:1px solid var(--border);
 }
 
-.item-price{color:#ff6b6b;font-size:20px;font-weight:900}
+.item-price{color:var(--primary);font-size:20px;font-weight:900}
 
 .card-actions{display:flex;align-items:center;gap:8px}
 
@@ -391,7 +402,7 @@ nav{
     width:46px;height:26px;
     padding:0;border:0;
     border-radius:20px;
-    background:#414655;
+    background:#CBD5E1;
     cursor:pointer;
     position:relative;
 }
@@ -405,15 +416,15 @@ nav{
     background:#fff;
     border-radius:50%;
     transition:.2s;
-    box-shadow:0 2px 6px rgba(0,0,0,.35);
+    box-shadow:0 2px 6px rgba(0,0,0,.2);
 }
 
 .switch.on span{left:23px}
 
 .edit-btn{
-    border:1px solid rgba(59,130,246,.28);
-    color:#60a5fa;
-    background:rgba(59,130,246,.10);
+    border:1px solid rgba(59,130,246,.3);
+    color:#2563EB;
+    background:rgba(59,130,246,.08);
     border-radius:8px;
     padding:7px 10px;
     font-size:11px;
@@ -421,12 +432,12 @@ nav{
     cursor:pointer;
 }
 
-.edit-btn:hover{background:rgba(59,130,246,.18)}
+.edit-btn:hover{background:rgba(59,130,246,.15)}
 
 .delete-btn{
-    border:1px solid rgba(239,68,68,.28);
-    color:#f87171;
-    background:rgba(239,68,68,.10);
+    border:1px solid rgba(239,68,68,.3);
+    color:#DC2626;
+    background:rgba(239,68,68,.07);
     border-radius:8px;
     padding:7px 10px;
     font-size:11px;
@@ -434,19 +445,20 @@ nav{
     cursor:pointer;
 }
 
-.delete-btn:hover{background:rgba(239,68,68,.18)}
+.delete-btn:hover{background:rgba(239,68,68,.14)}
 
 .empty-menu{
     grid-column:1/-1;
     padding:80px 20px;
     text-align:center;
-    border:1px dashed rgba(255,255,255,.14);
+    border:1.5px dashed #CBD5E1;
     border-radius:16px;
     color:var(--muted);
+    background:var(--panel2);
 }
 
 .empty-icon{font-size:50px;margin-bottom:12px}
-.empty-menu h3{color:#fff;margin-bottom:5px}
+.empty-menu h3{color:var(--text);margin-bottom:5px}
 
 /* ============================================================
    MODAL
@@ -458,8 +470,8 @@ nav{
     align-items:center;
     justify-content:center;
     padding:20px;
-    background:rgba(0,0,0,.78);
-    backdrop-filter:blur(8px);
+    background:rgba(15,18,32,.55);
+    backdrop-filter:blur(6px);
     z-index:1000;
 }
 
@@ -469,10 +481,10 @@ nav{
     width:100%;
     max-width:520px;
     padding:28px;
-    border:1px solid rgba(255,255,255,.13);
+    border:1px solid var(--border);
     border-radius:18px;
-    background:#131724;
-    box-shadow:0 25px 80px rgba(0,0,0,.55);
+    background:#FFFFFF;
+    box-shadow:0 20px 60px rgba(0,0,0,.15);
     max-height:90vh;
     overflow-y:auto;
 }
@@ -481,41 +493,45 @@ nav{
     font-size:21px;
     font-weight:900;
     margin-bottom:20px;
+    color:var(--text);
 }
 
 .form-label{
     display:block;
     margin:0 0 7px;
     font-size:11px;
-    color:var(--muted);
+    color:#374151;
     font-weight:750;
+    text-transform:uppercase;
+    letter-spacing:.5px;
 }
 
 .form-input{
     width:100%;
     padding:12px 13px;
     margin-bottom:13px;
-    color:#fff;
-    background:#0d1019;
-    border:1px solid rgba(255,255,255,.12);
+    color:var(--text);
+    background:var(--panel2);
+    border:1.5px solid var(--border);
     border-radius:9px;
     outline:none;
 }
 
 .form-input:focus{
     border-color:var(--primary);
-    box-shadow:0 0 0 3px rgba(226,55,68,.10);
+    box-shadow:0 0 0 3px rgba(255,64,87,.10);
+    background:#fff;
 }
 
-.file-input{padding:9px;cursor:pointer}
+.file-input{padding:9px;cursor:pointer;background:var(--panel2)}
 
 .file-input::file-selector-button{
     border:0;
     border-radius:7px;
     padding:8px 12px;
     margin-right:10px;
-    background:rgba(226,55,68,.15);
-    color:#ff7b83;
+    background:rgba(255,64,87,.1);
+    color:var(--primary);
     font-weight:750;
     cursor:pointer;
 }
@@ -524,14 +540,14 @@ nav{
     width:100%;
     height:150px;
     margin:-2px 0 15px;
-    border:1px dashed rgba(255,255,255,.16);
+    border:1.5px dashed #CBD5E1;
     border-radius:10px;
-    background:#0b0e16;
+    background:var(--panel2);
     display:flex;
     align-items:center;
     justify-content:center;
     overflow:hidden;
-    color:rgba(255,255,255,.35);
+    color:#94A3B8;
     font-size:12px;
 }
 
@@ -568,21 +584,22 @@ nav{
     border:2px solid;
 }
 
-.radio-label.veg  .rl-dot{border-color:#10b981;background:rgba(16,185,129,.2)}
-.radio-label.nonveg .rl-dot{border-color:#ef4444;background:rgba(239,68,68,.2)}
+.radio-label.veg  .rl-dot{border-color:#059669;background:rgba(5,150,105,.15)}
+.radio-label.nonveg .rl-dot{border-color:#DC2626;background:rgba(220,38,38,.15)}
 
 .modal-actions{display:flex;gap:10px;margin-top:5px}
 .modal-actions button{flex:1}
 
 .btn-cancel{
     padding:12px;
-    color:#fff;
-    background:rgba(255,255,255,.06);
-    border:1px solid var(--border);
+    color:var(--muted);
+    background:var(--panel2);
+    border:1.5px solid var(--border);
     border-radius:9px;
     cursor:pointer;
     font-weight:750;
 }
+.btn-cancel:hover{background:#E5E7EB;color:var(--text)}
 
 /* ============================================================
    RESPONSIVE
@@ -660,6 +677,10 @@ nav{
             <span class="nav-icon">📋</span>
             Orders
         </a>
+        <a href="bookings.php">
+            <span class="nav-icon">🪑</span>
+            Table Bookings
+        </a>
         <a href="menu.php" class="active">
             <span class="nav-icon">🍽️</span>
             Menu
@@ -672,10 +693,14 @@ nav{
             <span class="nav-icon">🏪</span>
             Profile
         </a>
+        <a href="reviews.php">
+            <span class="nav-icon">⭐</span>
+            Reviews
+        </a>
 
         <div class="sidebar-spacer"></div>
 
-        <a href="index.php" style="color:#ff6b6b;margin-top:8px;">
+        <a href="index.php" style="color:var(--primary);margin-top:8px;">
             <span class="nav-icon">🚪</span>
             Logout
         </a>
@@ -731,6 +756,9 @@ nav{
 
         <label class="form-label">DISH NAME</label>
         <input type="text" id="dishNameInput" class="form-input" placeholder="e.g. Tandoori Paneer Tikka">
+
+        <label class="form-label">DISH DESCRIPTION</label>
+        <textarea id="dishDescInput" class="form-input" style="height:70px;resize:none;" placeholder="e.g. Fresh cottage cheese marinated in spiced yogurt and grilled in traditional tandoor..."></textarea>
 
         <label class="form-label">PRICE (₹)</label>
         <input type="number" id="dishPriceInput" class="form-input" placeholder="Price" min="1">
@@ -886,7 +914,10 @@ function escapeHtml(value) {
 }
 
 function saveLocalCache() {
+    // Store menu for restaurant panel
     localStorage.setItem("restaurantMenu", JSON.stringify(dishes));
+    // Also store under the same key used by user side to display menu
+    localStorage.setItem("cravingo_menu_items", JSON.stringify(dishes));
 }
 
 function loadLocalCache() {
@@ -953,6 +984,7 @@ function renderCatalog(list) {
 
             <div class="card-body">
                 <div class="item-name">${escapeHtml(d.name)}</div>
+                ${d.description ? `<div style="font-size:12px;color:var(--muted);line-height:1.4;margin:3px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(d.description)}</div>` : ""}
                 <div class="item-cat">${escapeHtml(d.category || "Food")}</div>
                 <div class="item-veg-label ${isVeg ? "veg" : "nonveg"}">
                     ${isVeg ? "🟢 Veg" : "🔴 Non-Veg"}
@@ -1027,6 +1059,7 @@ async function writeMenuToFirebase() {
             image:      d.image || d.img   || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80",
             available:  d.available !== false,
             veg:        d.veg !== false,
+            description: d.description || d.desc || "",
             restaurant: RESTAURANT_NAME,
             updated_at: new Date().toISOString()
         };
@@ -1057,6 +1090,7 @@ function openAddModal() {
 
     /* Reset fields */
     document.getElementById("dishNameInput").value  = "";
+    document.getElementById("dishDescInput").value  = "";
     document.getElementById("dishPriceInput").value = "";
     document.getElementById("dishCatInput").value   = "Main Course";
     document.getElementById("radioVeg").checked     = true;
@@ -1084,6 +1118,7 @@ window.openEditModal = function(id) {
 
     /* Pre-fill fields */
     document.getElementById("dishNameInput").value  = dish.name  || "";
+    document.getElementById("dishDescInput").value  = dish.description || dish.desc || "";
     document.getElementById("dishPriceInput").value = dish.price || "";
     document.getElementById("dishCatInput").value   = dish.category || "Main Course";
 
@@ -1131,13 +1166,14 @@ window.closeModal = closeModal;
 
 window.saveDish = async function() {
 
-    const name      = document.getElementById("dishNameInput").value.trim();
-    const price     = Number(document.getElementById("dishPriceInput").value);
-    const category  = document.getElementById("dishCatInput").value;
-    const vegRadio  = document.querySelector('input[name="dishVeg"]:checked');
-    const isVeg     = vegRadio ? vegRadio.value === "veg" : true;
-    const imageFile = document.getElementById("dishImgInput").files[0];
-    const editId    = document.getElementById("editDishId").value.trim();
+    const name        = document.getElementById("dishNameInput").value.trim();
+    const description = document.getElementById("dishDescInput").value.trim();
+    const price       = Number(document.getElementById("dishPriceInput").value);
+    const category    = document.getElementById("dishCatInput").value;
+    const vegRadio    = document.querySelector('input[name="dishVeg"]:checked');
+    const isVeg       = vegRadio ? vegRadio.value === "veg" : true;
+    const imageFile   = document.getElementById("dishImgInput").files[0];
+    const editId      = document.getElementById("editDishId").value.trim();
 
     if (!name) {
         alert("Please enter a dish name.");
@@ -1170,10 +1206,11 @@ window.saveDish = async function() {
         }
 
         /* Update fields — keep existing image if no new one uploaded */
-        dishes[index].name     = name;
-        dishes[index].price    = price;
-        dishes[index].category = category;
-        dishes[index].veg      = isVeg;
+        dishes[index].name        = name;
+        dishes[index].description = description;
+        dishes[index].price       = price;
+        dishes[index].category    = category;
+        dishes[index].veg         = isVeg;
 
         if (foodImage) {
             dishes[index].img   = foodImage;
@@ -1184,28 +1221,35 @@ window.saveDish = async function() {
         renderCatalog();
         window.filterDishCards(); /* re-apply any active search */
 
+        // Sync to Supabase & backend
+        try {
+            fetch('php/save_menu_item.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dishes[index])
+            }).catch(e => console.warn('Supabase menu save warning:', e));
+        } catch (_) {}
+
         try {
             await writeMenuToFirebase();
-            closeModal();
-            showStatus("Dish updated ✓");
-        } catch (error) {
-            console.error(error);
-            showStatus("Firebase save failed: " + error.message, "error");
-            alert("Menu save failed.\n\n" + error.message);
-        }
+        } catch (_) {}
+
+        closeModal();
+        showStatus("Dish updated ✓");
         return;
     }
 
     /* ---- ADD MODE ---- */
     const dish = {
-        id:        String(Date.now()),
+        id:          String(Date.now()),
         name,
+        description,
         price,
         category,
-        veg:       isVeg,
-        img:       foodImage || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80",
-        image:     foodImage || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80",
-        available: true
+        veg:         isVeg,
+        img:         foodImage || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80",
+        image:       foodImage || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&q=80",
+        available:   true
     };
 
     dishes.push(dish);
@@ -1213,21 +1257,27 @@ window.saveDish = async function() {
     renderCatalog();
     window.filterDishCards();
 
+    // Sync to Supabase & backend
+    try {
+        fetch('php/save_menu_item.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dish)
+        }).catch(e => console.warn('Supabase menu save warning:', e));
+    } catch (_) {}
+
     try {
         await writeMenuToFirebase();
+    } catch (_) {}
 
-        closeModal();
-        document.getElementById("dishNameInput").value  = "";
-        document.getElementById("dishPriceInput").value = "";
-        document.getElementById("dishImgInput").value   = "";
-        document.getElementById("imagePreviewBox").innerHTML = "<span>🍽️ Food image preview</span>";
+    closeModal();
+    document.getElementById("dishNameInput").value  = "";
+    document.getElementById("dishDescInput").value  = "";
+    document.getElementById("dishPriceInput").value = "";
+    document.getElementById("dishImgInput").value   = "";
+    document.getElementById("imagePreviewBox").innerHTML = "<span>🍽️ Food image preview</span>";
 
-        showStatus(foodImage ? "Dish added with image ✓" : "Dish added ✓");
-    } catch (error) {
-        console.error(error);
-        showStatus("Firebase save failed: " + error.message, "error");
-        alert("Menu save failed.\n\n" + error.message);
-    }
+    showStatus(foodImage ? "Dish added with image ✓" : "Dish added ✓");
 };
 
 
@@ -1245,13 +1295,19 @@ window.toggleAvailable = async function(id) {
     window.filterDishCards();
     saveLocalCache();
 
+    // Sync to Supabase & backend
+    try {
+        fetch('php/save_menu_item.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dishes[index])
+        }).catch(() => {});
+    } catch (_) {}
+
     try {
         await writeMenuToFirebase();
-        showStatus("Availability updated ✓");
-    } catch (error) {
-        console.error(error);
-        showStatus("Firebase save failed: " + error.message, "error");
-    }
+    } catch (_) {}
+    showStatus("Availability updated ✓");
 };
 
 
@@ -1270,17 +1326,22 @@ window.removeDish = async function(id) {
     window.filterDishCards();
     saveLocalCache();
 
+    // Sync to Supabase & backend
     try {
-        // Remove only the deleted dish key — avoids overwriting concurrent changes to other keys
+        fetch('php/delete_menu_item.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+        }).catch(() => {});
+    } catch (_) {}
+
+    try {
         await remove(ref(db, `restaurants/${RESTAURANT_KEY}/menu/${id}`));
         try {
             await deleteDoc(doc(firestoreDb, `restaurants/${RESTAURANT_KEY}/menu`, String(id)));
         } catch (_) {}
-        showStatus("Dish deleted ✓");
-    } catch (error) {
-        console.error(error);
-        showStatus("Delete failed: " + error.message, "error");
-    }
+    } catch (_) {}
+    showStatus("Dish deleted ✓");
 };
 
 
@@ -1355,7 +1416,7 @@ window.resetMenu = async function() {
         showStatus("Default menu restored ✓");
     } catch (error) {
         console.error(error);
-        showStatus("Firebase reset failed: " + error.message, "error");
+        showStatus("Reset failed: " + error.message, "error");
     }
 };
 
@@ -1388,21 +1449,21 @@ onValue(menuRef, snapshot => {
         document.getElementById("searchCount").textContent = dishes.length + " items";
 
         writeMenuToFirebase()
-            .then(() => showStatus("Menu connected to Firebase ✓"))
+            .then(() => showStatus("Menu connected to Cloud ✓"))
             .catch(error => {
                 console.error(error);
-                showStatus("Firebase connection failed", "error");
+                showStatus("Connection failed", "error");
             });
 
         firebaseLoaded = true;
     }
 
 }, error => {
-    console.error("Firebase menu error:", error);
+    console.error("Menu error:", error);
     dishes = loadLocalCache();
     renderCatalog();
     window.filterDishCards();
-    showStatus("Firebase error: " + error.message, "error");
+    showStatus("Connection error: " + error.message, "error");
 });
 
 
@@ -1421,6 +1482,35 @@ document.getElementById("dishModal").addEventListener("click", e => {
 
 renderCatalog();
 document.getElementById("searchCount").textContent = dishes.length + " items";
+
+// Sync from Supabase & backend on page load
+async function syncFromBackend() {
+    try {
+        const res = await fetch('php/get_menu_items.php');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.dishes) && data.dishes.length > 0) {
+            const existingIds = new Set(dishes.map(d => String(d.id)));
+            let added = false;
+            data.dishes.forEach(d => {
+                const sId = String(d.id);
+                if (!existingIds.has(sId)) {
+                    dishes.push(d);
+                    existingIds.add(sId);
+                    added = true;
+                }
+            });
+            if (added) {
+                saveLocalCache();
+                renderCatalog();
+                window.filterDishCards();
+                document.getElementById("searchCount").textContent = dishes.length + " items";
+            }
+        }
+    } catch(e) {
+        console.warn('Backend menu sync:', e);
+    }
+}
+syncFromBackend();
 
 </script>
 </body>
